@@ -332,6 +332,93 @@ create or replace view public.shelf as
 grant select on public.profile_cards, public.shelf to anon, authenticated;
 
 -- =====================================================================
+-- NOTIFICAÇÕES (sininho): criadas automaticamente pela base de dados
+-- =====================================================================
+create table if not exists public.notifications (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null references public.profiles(id) on delete cascade,
+  kind       text not null,          -- prova_aprovada, prova_rejeitada, etapa_aprovada, etapa_rejeitada, circuito_completo, parabens, ...
+  title      text not null,
+  body       text,
+  link       text,                   -- página da app a abrir (ex.: #/eu)
+  ref_id     text,                   -- prova, pedido ou circuito a que se refere
+  read_at    timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
+alter table public.notifications enable row level security;
+
+drop policy if exists "notificacoes ler" on public.notifications;
+create policy "notificacoes ler" on public.notifications for select to authenticated
+  using (user_id = auth.uid());
+drop policy if exists "notificacoes marcar lidas" on public.notifications;
+create policy "notificacoes marcar lidas" on public.notifications for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+-- o atleta só pode marcar como lida; ninguém cria notificações pela app (só os gatilhos abaixo)
+revoke insert, update, delete on public.notifications from anon, authenticated;
+grant update (read_at) on public.notifications to authenticated;
+
+create or replace function public.fmt_date(d date) returns text language sql immutable as $$
+  select to_char(d, 'DD/MM/YYYY')
+$$;
+
+-- Prova da estante aprovada ou rejeitada
+create or replace function public.notify_race_review()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if new.verify_status is distinct from old.verify_status then
+    if new.verify_status = 'aprovado' then
+      insert into public.notifications (user_id, kind, title, body, link, ref_id)
+      values (new.user_id, 'prova_aprovada', 'Prova verificada',
+              new.race_name || ' (' || fmt_date(new.race_date) || ') já tem o selo de verificada.', '#/eu', new.id::text);
+    elsif new.verify_status = 'rejeitado' then
+      insert into public.notifications (user_id, kind, title, body, link, ref_id)
+      values (new.user_id, 'prova_rejeitada', 'Prova não verificada',
+              new.race_name || ': ' || coalesce(new.admin_note, 'não foi possível confirmar na classificação.'), '#/eu', new.id::text);
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists races_notify on public.races;
+create trigger races_notify after update on public.races
+  for each row execute function public.notify_race_review();
+
+-- Etapa de circuito aprovada ou rejeitada (+ circuito completo)
+create or replace function public.notify_claim_review()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare c_name text; s_label text; n_stages int; n_done int;
+begin
+  if new.status is distinct from old.status then
+    select name into c_name from public.circuits where id = new.circuit_id;
+    select label into s_label from public.circuit_stages where id = new.stage_id;
+    if new.status = 'aprovado' then
+      insert into public.notifications (user_id, kind, title, body, link, ref_id)
+      values (new.user_id, 'etapa_aprovada', 'Etapa validada',
+              new.race_name || ' conta para o circuito ' || c_name || ' (' || s_label || ').', '#/c/' || new.circuit_id, new.id::text);
+      select count(*) into n_stages from public.circuit_stages where circuit_id = new.circuit_id;
+      select count(distinct stage_id) into n_done from public.claims
+       where user_id = new.user_id and circuit_id = new.circuit_id and status = 'aprovado';
+      if n_stages > 0 and n_done = n_stages and not exists (
+           select 1 from public.notifications
+            where user_id = new.user_id and kind = 'circuito_completo' and ref_id = new.circuit_id) then
+        insert into public.notifications (user_id, kind, title, body, link, ref_id)
+        values (new.user_id, 'circuito_completo', 'Circuito completo!',
+                'Completaste o circuito ' || c_name || '. A medalha já está na tua estante.', '#/c/' || new.circuit_id, new.circuit_id);
+      end if;
+    elsif new.status = 'rejeitado' then
+      insert into public.notifications (user_id, kind, title, body, link, ref_id)
+      values (new.user_id, 'etapa_rejeitada', 'Etapa rejeitada',
+              new.race_name || ' (' || c_name || '): ' || coalesce(new.admin_note, 'não foi possível confirmar na classificação.'),
+              '#/c/' || new.circuit_id, new.id::text);
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists claims_notify on public.claims;
+create trigger claims_notify after update on public.claims
+  for each row execute function public.notify_claim_review();
+
+-- =====================================================================
 -- Circuitos de EXEMPLO (os circuitos reais ainda não estão definidos)
 -- =====================================================================
 insert into public.circuits (id, name, type, sport, description, is_example, sort) values

@@ -16,6 +16,7 @@ Uma página só (`index.html`) que funciona de duas maneiras:
 - Botão "Reportar" e lista de reportes para o administrador.
 - **Estante de medalhas:** o atleta regista qualquer prova (esteja ou não num circuito). Fica logo na estante como "não verificada"; pode pedir verificação (dorsal + link) e o administrador valida no separador "Estante". As provas validadas em circuitos aparecem sozinhas.
 - **Partilha:** a estante é privada por defeito; o atleta pode torná-la pública e partilhar um link. A página pública nunca mostra o email, o dorsal nem os links das classificações.
+- **Notificações (sininho):** avisos quando uma prova da estante ou uma etapa é aprovada/rejeitada (com o motivo) e quando um circuito fica completo. São criadas pela própria base de dados (gatilhos), ninguém as consegue forjar pela app. Preparado para "parabéns" e outros avisos.
 - **Amigos:** só pré-visualização (botões desativados, pessoas de exemplo).
 - Regras anti-fraude na base de dados: cada dorsal só pode ser reclamado uma vez por prova; um pedido ativo por etapa; o atleta não consegue aprovar os próprios pedidos.
 

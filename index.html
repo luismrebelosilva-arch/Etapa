@@ -21,10 +21,10 @@ a{color:inherit}
 .wrap{max-width:980px;margin:0 auto;padding:0 20px}
 #demo-banner{background:#2a2312;border-bottom:1px solid #4a3c18;color:#f1d58e;font-family:var(--mono);font-size:13px;padding:8px 20px;text-align:center}
 #demo-banner button{margin-left:8px}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+header.top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
 .logo{font-family:var(--serif);font-weight:700;font-size:26px;text-decoration:none;letter-spacing:-.04em}
 .logo span{color:var(--gold)}
-nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 nav a{font-family:var(--mono);font-size:13px;text-decoration:none;padding:6px 12px;border-radius:999px;color:var(--muted);border:1px solid transparent}
 nav a:hover,nav a.on{color:var(--ink);border-color:var(--line)}
 main{padding:34px 0 60px}
@@ -83,6 +83,21 @@ h3{font-size:22px}
 @media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
 @keyframes fadein{from{opacity:0}}@keyframes up{from{transform:translateY(30px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.sheet-bg,.sheet{animation:none}}
+.bell{position:relative;width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;margin-right:4px}
+.bell:hover{border-color:#6a675e}
+.bell .dot{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--gold);color:#111;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+.npanel{position:absolute;right:0;top:calc(100% - 6px);width:min(390px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;z-index:900;box-shadow:0 24px 48px rgba(0,0,0,.55)}
+.nhead{padding:14px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.nitem{display:grid;grid-template-columns:34px 1fr;gap:12px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nitem:last-child{border-bottom:0}
+.nitem:hover{background:var(--panel2)}
+.nitem.unread{background:#1e1c15}
+.nitem.unread .nt::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:8px;vertical-align:middle}
+.nicon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.nt{display:block;font-weight:600;font-size:14px}
+.nb{display:block;font-size:13px;color:#cfcbc0;margin-top:2px}
+.na{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.nempty{padding:26px 18px;color:var(--muted);font-size:14px;text-align:center}
 .sharebox{display:flex;gap:8px;margin-top:10px}
 .sharebox input{font-family:var(--mono);font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
@@ -235,6 +250,7 @@ function localStore(){
   try{ s = JSON.parse(localStorage.getItem(K)); }catch{ s = null; }
   s = s || { users:[], session:null, enrollments:[], claims:[], interests:[], reports:[] };
   s.races = s.races || [];
+  s.notifications = s.notifications || [];
   const save = () => { try{ localStorage.setItem(K, JSON.stringify(s)); }catch{} };
   const listeners = [];
   const emit = () => listeners.forEach(f => f());
@@ -245,6 +261,23 @@ function localStore(){
     const same = x => norm(x.race_name) === norm(d.race_name) && x.race_date === d.race_date && norm(x.bib) === norm(d.bib);
     if(s.races.some(r => r.id !== exceptId && ["pendente","aprovado"].includes(r.verify_status) && same(r)) || s.claims.some(c => c.status !== "rejeitado" && same(c)))
       throw new Error("Este dorsal já foi usado nesta prova. Se achas que é engano, usa o botão “Reportar”.");
+  };
+  /* as mesmas regras que os gatilhos da base de dados (supabase/schema.sql) */
+  const notify = (user_id, kind, title, body, link, ref_id) => s.notifications.push({ id:uid(), user_id, kind, title, body, link, ref_id, read_at:null, created_at:new Date().toISOString() });
+  const notifyRace = r => {
+    if(r.verify_status === "aprovado") notify(r.user_id, "prova_aprovada", "Prova verificada", `${r.race_name} (${fmtDate(r.race_date)}) já tem o selo de verificada.`, "#/eu", r.id);
+    if(r.verify_status === "rejeitado") notify(r.user_id, "prova_rejeitada", "Prova não verificada", `${r.race_name}: ${r.admin_note || "não foi possível confirmar na classificação."}`, "#/eu", r.id);
+  };
+  const notifyClaim = c => {
+    const circ = SEED_CIRCUITS.find(x => x.id === c.circuit_id) || { name:c.circuit_id, stages:[] };
+    const st = circ.stages.find(x => x.id === c.stage_id) || {};
+    if(c.status === "aprovado"){
+      notify(c.user_id, "etapa_aprovada", "Etapa validada", `${c.race_name} conta para o circuito ${circ.name} (${st.label || "etapa"}).`, "#/c/" + c.circuit_id, c.id);
+      const got = new Set(s.claims.filter(x => x.user_id === c.user_id && x.circuit_id === c.circuit_id && x.status === "aprovado").map(x => x.stage_id));
+      if(circ.stages.length && circ.stages.every(x => got.has(x.id)) && !s.notifications.some(n => n.user_id === c.user_id && n.kind === "circuito_completo" && n.ref_id === c.circuit_id))
+        notify(c.user_id, "circuito_completo", "Circuito completo!", `Completaste o circuito ${circ.name}. A medalha já está na tua estante.`, "#/c/" + c.circuit_id, c.circuit_id);
+    }
+    if(c.status === "rejeitado") notify(c.user_id, "etapa_rejeitada", "Etapa rejeitada", `${c.race_name} (${circ.name}): ${c.admin_note || "não foi possível confirmar na classificação."}`, "#/c/" + c.circuit_id, c.id);
   };
   const profileOf = id => { const u = s.users.find(x => x.id === id); return u ? { full_name:u.full_name, email:u.email } : { full_name:"?", email:"" }; };
   return {
@@ -297,7 +330,10 @@ function localStore(){
     async reviewClaim(id, patch){
       const a = needAdmin();
       const c = s.claims.find(x => x.id === id); if(!c) throw new Error("Pedido não encontrado.");
-      Object.assign(c, patch, { reviewed_at:new Date().toISOString(), reviewed_by:a.id }); save();
+      const before = c.status;
+      Object.assign(c, patch, { reviewed_at:new Date().toISOString(), reviewed_by:a.id });
+      if(before !== c.status) notifyClaim(c);
+      save();
     },
     async listInterests(){ const u = me(); return u ? s.interests.filter(i => i.user_id === u.id) : []; },
     async registerInterest(circuit_id){
@@ -348,8 +384,14 @@ function localStore(){
       const a = needAdmin();
       const r = s.races.find(x => x.id === id); if(!r) throw new Error("Prova não encontrada.");
       const { status, ...rest } = patch;
-      Object.assign(r, rest, { verify_status:status, reviewed_at:new Date().toISOString(), reviewed_by:a.id }); save();
-    }
+      const before = r.verify_status;
+      Object.assign(r, rest, { verify_status:status, reviewed_at:new Date().toISOString(), reviewed_by:a.id });
+      if(before !== status) notifyRace(r);
+      save();
+    },
+    /* --- notificações --- */
+    async listNotifications(){ const u = me(); return u ? s.notifications.filter(n => n.user_id === u.id).sort((a,b) => b.created_at.localeCompare(a.created_at)).slice(0,50) : []; },
+    async markNotificationsRead(){ const u = need(); const t = new Date().toISOString(); s.notifications.forEach(n => { if(n.user_id === u.id && !n.read_at) n.read_at = t; }); save(); }
   };
 }
 
@@ -411,6 +453,8 @@ async function supabaseStore(){
     async getProfileCard(id){ const rows = chk(await sb.from("profile_cards").select("*").eq("id", id)); return rows[0] || null; },
     async listShelf(userId){ return chk(await sb.from("shelf").select("*").eq("user_id", userId)); },
     async addRace(d){ const u = await need(); chk(await sb.from("races").insert({ ...d, user_id:u.id })); },
+    async listNotifications(){ const u = await user(); if(!u) return []; return chk(await sb.from("notifications").select("*").eq("user_id", u.id).order("created_at", { ascending:false }).limit(50)); },
+    async markNotificationsRead(){ const u = await need(); chk(await sb.from("notifications").update({ read_at:new Date().toISOString() }).eq("user_id", u.id).is("read_at", null)); },
     async listMyRaces(){ const u = await user(); if(!u) return []; return chk(await sb.from("races").select("*").eq("user_id", u.id)); },
     async deleteRace(id){ chk(await sb.from("races").delete().eq("id", id)); },
     async requestRaceVerification(id, d){ chk(await sb.rpc("request_race_verification", { p_id:id, p_bib:d.bib, p_name:d.name_on_results, p_url:d.results_url })); },
@@ -426,15 +470,15 @@ async function supabaseStore(){
 }
 
 /* ================================================================ estado */
-let store, me = null, circuits = [], enrollments = [], myClaims = [], interests = [], myShelf = [], myRaces = [];
+let store, me = null, circuits = [], enrollments = [], myClaims = [], interests = [], myShelf = [], myRaces = [], notifs = [], pendingMedal = null;
 
 async function loadAll(){
   me = await store.getProfile().catch(() => null);
   circuits = await store.listCircuits().catch(e => { console.error(e); return []; });
   if(me){
     [enrollments, myClaims, interests, myShelf] = await Promise.all([store.listEnrollments(), store.listMyClaims(), store.listInterests(), store.listShelf(me.id).catch(e => { console.error(e); return []; })]);
-    myRaces = await store.listMyRaces().catch(() => []);
-  } else { enrollments = []; myClaims = []; interests = []; myShelf = []; myRaces = []; }
+    [myRaces, notifs] = await Promise.all([store.listMyRaces().catch(() => []), store.listNotifications().catch(() => [])]);
+  } else { enrollments = []; myClaims = []; interests = []; myShelf = []; myRaces = []; notifs = []; }
 }
 const isEnrolled = cid => enrollments.some(e => e.circuit_id === cid);
 const claimFor = stageId => myClaims.find(c => c.stage_id === stageId && c.status !== "rejeitado") || myClaims.find(c => c.stage_id === stageId);
@@ -473,12 +517,62 @@ function medalSVG(c, state, size=200){
 function renderNav(){
   const h = location.hash || "#/";
   const link = (href, text) => `<a href="${href}" class="${h === href ? "on" : ""}">${text}</a>`;
-  $("#nav").innerHTML = link("#/", "Circuitos") +
+  const unread = notifs.filter(n => !n.read_at).length;
+  const bell = me ? `<button class="bell" id="bell" aria-label="Notificações${unread ? `, ${unread} por ler` : ""}" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      ${unread ? `<span class="dot">${unread > 9 ? "9+" : unread}</span>` : ""}</button>` : "";
+  $("#nav").innerHTML = bell + link("#/", "Circuitos") +
     (me ? link("#/eu", "Estante") + link("#/amigos", "Amigos") + (me.is_admin ? link("#/admin", "Validação") : "") + `<a href="#" id="logout">Sair</a>`
         : link("#/entrar", "Entrar"));
   const lo = $("#logout");
   if(lo) lo.onclick = async e => { e.preventDefault(); await store.signOut(); location.hash = "#/"; };
+  const b = $("#bell");
+  if(b) b.onclick = e => { e.stopPropagation(); $("#npanel") ? closePanel() : openPanel(); };
 }
+
+/* ---------------------------------------------------------- notificações */
+const NICON = {
+  prova_aprovada:["#14220f","#86b97f",'<path d="M7 12.5l3 3 7-7"/>'],
+  etapa_aprovada:["#14220f","#86b97f",'<path d="M7 12.5l3 3 7-7"/>'],
+  prova_rejeitada:["#2a1512","#d26f5f",'<path d="M8 8l8 8M16 8l-8 8"/>'],
+  etapa_rejeitada:["#2a1512","#d26f5f",'<path d="M8 8l8 8M16 8l-8 8"/>'],
+  circuito_completo:["#2a2312","#d9b45e",'<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>'],
+  parabens:["#2a2312","#d9b45e",'<path d="M7 11v8M11 11V6a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2.3l-1 5A2 2 0 0 1 17 20H7"/>']
+};
+function ago(ts){
+  const m = Math.round((Date.now() - new Date(ts)) / 60000);
+  if(m < 1) return "agora";
+  if(m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60); if(h < 24) return `há ${h} h`;
+  const d = Math.round(h / 24); if(d < 7) return d === 1 ? "ontem" : `há ${d} dias`;
+  return fmtDate(String(ts).slice(0,10));
+}
+function openPanel(){
+  const list = notifs;
+  $("#bell")?.setAttribute("aria-expanded", "true");
+  $("header.top").insertAdjacentHTML("beforeend", `<div class="npanel" id="npanel" role="dialog" aria-label="Notificações">
+    <div class="nhead"><strong>Notificações</strong></div>
+    ${list.length ? list.map(n => { const [bg, fg, path] = NICON[n.kind] || ["#22221f","#9b978c",'<circle cx="12" cy="12" r="3"/>'];
+      return `<button class="nitem ${n.read_at ? "" : "unread"}" data-nlink="${esc(n.link || "")}" data-nref="${esc(n.ref_id || "")}" data-nkind="${esc(n.kind)}">
+        <span class="nicon" style="background:${bg};color:${fg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>
+        <span><span class="nt">${esc(n.title)}</span><span class="nb">${esc(n.body || "")}</span><span class="na">${ago(n.created_at)}</span></span>
+      </button>`; }).join("")
+      : `<div class="nempty">Ainda não tens notificações. Quando uma prova for verificada ou rejeitada, aparece aqui.</div>`}
+  </div>`);
+  $$("#npanel [data-nlink]").forEach(b => b.onclick = () => {
+    const link = b.dataset.nlink, ref = b.dataset.nref, kind = b.dataset.nkind;
+    closePanel();
+    if(kind.startsWith("prova_")) pendingMedal = ref;
+    if(link && location.hash !== link) location.hash = link; else refresh();
+  });
+  // abrir o painel marca tudo como lido (o destaque fica visível enquanto o painel está aberto)
+  if(list.some(n => !n.read_at)){
+    store.markNotificationsRead().then(() => { notifs.forEach(n => { n.read_at = n.read_at || new Date().toISOString(); }); const d = $("#bell .dot"); if(d) d.remove(); }).catch(console.error);
+  }
+}
+function closePanel(){ $("#npanel")?.remove(); $("#bell")?.setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", e => { if($("#npanel") && !e.target.closest("#npanel") && !e.target.closest("#bell")) closePanel(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closePanel(); });
 
 /* ================================================================ vistas */
 function circuitCard(c){
@@ -1265,7 +1359,8 @@ async function render(){
   let m;
   if((m = h.match(/^#\/c\/([\w-]+)/))){ app.innerHTML = viewCircuit(m[1]); bindCircuit(m[1]); }
   else if((m = h.match(/^#\/m\/([\w-]+)/))){ app.innerHTML = viewSport(m[1]); }
-  else if(h.startsWith("#/eu")){ app.innerHTML = viewMe(); bindMe(); }
+  else if(h.startsWith("#/eu")){ app.innerHTML = viewMe(); bindMe();
+    if(pendingMedal){ const it = dedupeShelf(myShelf).find(i => i.id === pendingMedal); pendingMedal = null; if(it) openMedal(it); } }
   else if(h.startsWith("#/amigos")){ app.innerHTML = viewFriends(); }
   else if((m = h.match(/^#\/p\/([\w-]+)/))){ app.innerHTML = `<p class="muted mono">A carregar…</p>`; const html = await viewPublic(m[1]); if(my !== rendering) return; app.innerHTML = html; }
   else if(h.startsWith("#/admin")){ const html = await viewAdmin(); if(my !== rendering) return; app.innerHTML = html; bindAdmin(); }
@@ -1288,7 +1383,11 @@ async function init(){
     twoStep($("#resetdemo"), "Carrega outra vez para apagar tudo", async () => store.reset());
   }
   store.onAuthChange(() => refresh());
-  window.addEventListener("hashchange", () => { closeMedal(); window.scrollTo(0,0); refresh(); });
+  if(store.mode === "live") setInterval(async () => {
+    if(!me || $("#npanel") || document.hidden) return;
+    try{ notifs = await store.listNotifications(); renderNav(); }catch{}
+  }, 60000);
+  window.addEventListener("hashchange", () => { closeMedal(); closePanel(); window.scrollTo(0,0); refresh(); });
   await refresh();
 }
 init();
