@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etapa.</title>
+<style>
+:root{
+  --bg:#0c0c0b;--panel:#141412;--panel2:#1a1a17;--line:#2b2a26;--ink:#f2efe7;--muted:#9b978c;
+  --gold:#d9b45e;--ok:#86b97f;--warn:#dba845;--bad:#d26f5f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:"Courier Prime","Courier New",ui-monospace,Menlo,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;color:var(--ink);font-family:var(--sans);line-height:1.5;min-height:100vh}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+#demo-banner{background:#2a2312;border-bottom:1px solid #4a3c18;color:#f1d58e;font-family:var(--mono);font-size:13px;padding:8px 20px;text-align:center}
+#demo-banner button{margin-left:8px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-style:italic;font-size:30px;text-decoration:none;letter-spacing:-.5px}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+nav a{font-family:var(--mono);font-size:13px;text-decoration:none;padding:6px 12px;border-radius:999px;color:var(--muted);border:1px solid transparent}
+nav a:hover,nav a.on{color:var(--ink);border-color:var(--line)}
+main{padding:34px 0 60px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 12px}
+h1{font-size:clamp(34px,6vw,56px);letter-spacing:-1px}
+h1 em,h2 em{color:var(--gold)}
+h2{font-size:30px}
+h3{font-size:22px}
+.kicker{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:10px}
+.lead{color:#cfcbc0;font-size:18px;max-width:640px}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+.small{font-size:13px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:14px;padding:10px 18px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#111;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(.92)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold)}
+.btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.sm{font-size:12px;padding:6px 12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.sport{display:flex;flex-direction:column;min-height:260px}
+.sport svg{display:block;height:56px;width:auto;margin-bottom:18px}
+.sport .count{margin-top:auto}
+.sport h2{font-size:38px;font-style:italic;margin-bottom:6px}
+.sport .count{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.sport.off{opacity:.55}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 6px}
+.stats b{display:block;font-family:var(--serif);font-size:34px;font-weight:400;line-height:1}
+.stats span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.rm{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rm .nm{font-family:var(--serif);font-size:16px;line-height:1.2;margin-top:6px}
+.rm .mt{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rm .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{font-family:var(--mono);font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.pills button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.pills button[disabled]{opacity:.45;cursor:not-allowed}
+.preview{border:1px dashed #5a4718;border-radius:14px;padding:14px 16px;color:#ecd28c;font-family:var(--mono);font-size:13px;margin-bottom:20px}
+.friend{display:flex;align-items:center;gap:14px}
+.avatar{width:44px;height:44px;border-radius:50%;background:#2a2a27;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:18px;flex:none}
+.sharebox{display:flex;gap:8px;margin-top:10px}
+.sharebox input{font-family:var(--mono);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card.link{text-decoration:none;display:block;transition:border-color .15s}
+.card.link:hover{border-color:#55534c}
+.tag{display:inline-block;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:3px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);margin-right:6px}
+.tag.ex{border-color:#4a3c18;color:#e3c272}
+.tag.ok{border-color:#35502f;color:var(--ok)}
+.tag.warn{border-color:#5a4718;color:var(--warn)}
+.tag.bad{border-color:#5a2a22;color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{font-family:var(--mono);font-size:12px;padding:5px 11px;border-radius:999px;border:1px dashed #45433d;color:var(--muted)}
+.chip.done{border:1px solid var(--gold);color:var(--gold)}
+.chip.pend{border:1px solid var(--warn);color:var(--warn)}
+.arrow{color:var(--muted);font-family:var(--mono);align-self:center}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;margin-bottom:46px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero .medal-box{order:-1}}
+.medal-box{display:flex;justify-content:center}
+.circuit-head{display:grid;grid-template-columns:1fr 220px;gap:28px;align-items:start;margin-bottom:26px}
+@media(max-width:720px){.circuit-head{grid-template-columns:1fr}}
+.stage{display:grid;grid-template-columns:54px 1fr auto;gap:16px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.stage:last-child{border-bottom:1px solid var(--line)}
+.stage .num{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--muted);text-align:center}
+.stage.done .num{color:var(--gold)}
+.stage .meta{font-family:var(--mono);font-size:13px;color:var(--muted)}
+@media(max-width:600px){.stage{grid-template-columns:40px 1fr}.stage .act{grid-column:2}}
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){form .row{grid-template-columns:1fr}}
+label{display:block;font-family:var(--mono);font-size:12px;color:var(--muted);margin:12px 0 5px;text-transform:uppercase;letter-spacing:.06em}
+input,textarea,select{width:100%;background:#0f0f0e;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#7a776d}
+input[type=checkbox]{width:auto;margin-right:8px}
+.check{display:flex;align-items:flex-start;gap:4px;text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:14px;color:#cfcbc0;margin-top:14px}
+.msg{margin-top:12px;font-family:var(--mono);font-size:13px;padding:10px 12px;border-radius:10px;display:none}
+.msg.show{display:block}
+.msg.err{background:#2a1512;border:1px solid #5a2a22;color:#f0a597}
+.msg.ok{background:#14220f;border:1px solid #35502f;color:#b5e0ad}
+.msg.info{background:#1d1a10;border:1px solid #4a3c18;color:#ecd28c}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{font-family:var(--mono);font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:400}
+.cmp{display:grid;grid-template-columns:140px 1fr;gap:4px 12px;font-size:14px;margin:12px 0}
+.cmp dt{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.cmp dd{margin:0}
+.mismatch{color:var(--bad);font-weight:600}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.spacer{height:18px}
+.inline-form{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;margin:6px 0 18px}
+</style>
+</head>
+<body>
+<div id="demo-banner" hidden></div>
+<div class="wrap">
+  <header class="top">
+    <a href="#/" class="logo">Etapa<span>.</span></a>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"><p class="muted mono">A carregar…</p></main>
+  <footer>Etapa. — circuitos de provas oficiais. Versão de teste. Só contam provas oficiais com classificação pública.</footer>
+</div>
+
+<script type="module">
+/* =========================================================================
+   CONFIGURAÇÃO
+   Deixa vazio para o MODO DEMO (dados guardados só neste navegador).
+   Preenche com os dados do teu projeto Supabase para contas reais.
+   ========================================================================= */
+const CONFIG = {
+  SUPABASE_URL: "",
+  SUPABASE_ANON_KEY: "",
+  MEDAL_PRICE_LABEL: "17 € com envio (preço provisório)"
+};
+
+/* Circuitos de EXEMPLO — os circuitos reais ainda não estão definidos.
+   No modo real vêm da base de dados (ver supabase/schema.sql). */
+const SEED_CIRCUITS = [
+  { id:"5-meias", name:"5 Meias", type:"nacional", sport:"estrada", is_example:true, sort:1,
+    description:"Cinco meias maratonas oficiais diferentes, em qualquer ponto do país, ao teu ritmo.",
+    stages:[1,2,3,4,5].map(n => ({id:"5-meias-"+n,circuit_id:"5-meias",position:n,label:n+".ª meia maratona",min_km:21,max_km:null,rule:"Qualquer meia maratona oficial em Portugal"}))},
+  { id:"10k-do-norte", name:"10K do Norte", type:"regional", sport:"estrada", is_example:true, sort:2,
+    description:"Três 10K oficiais diferentes nos distritos de Viana do Castelo, Braga, Porto, Vila Real ou Bragança.",
+    stages:[1,2,3].map(n => ({id:"10k-do-norte-"+n,circuit_id:"10k-do-norte",position:n,label:n+".ª 10K",min_km:10,max_km:null,rule:"Qualquer 10K oficial no Norte"}))},
+  { id:"trilho-crescente", name:"Trilho Crescente", type:"superacao", sport:"trail", is_example:true, sort:3,
+    description:"Sobe de distância no trail: um curto, um médio e um longo, em qualquer prova oficial de trail em Portugal.",
+    stages:[
+      {id:"trilho-crescente-1",circuit_id:"trilho-crescente",position:1,label:"Trail curto",min_km:null,max_km:10,rule:"Trail oficial até 10 km"},
+      {id:"trilho-crescente-2",circuit_id:"trilho-crescente",position:2,label:"Trail médio",min_km:10.01,max_km:25,rule:"Trail oficial com mais de 10 e até 25 km"},
+      {id:"trilho-crescente-3",circuit_id:"trilho-crescente",position:3,label:"Trail longo",min_km:25.01,max_km:45,rule:"Trail oficial com mais de 25 e até 45 km"}
+    ]},
+  { id:"triatlo-do-norte", name:"Triatlo do Norte", type:"regional", sport:"triatlo", is_example:true, sort:4,
+    description:"Três triatlos oficiais diferentes no Norte, em qualquer distância (super sprint, sprint, olímpico ou mais).",
+    stages:[1,2,3].map(n => ({id:"triatlo-do-norte-"+n,circuit_id:"triatlo-do-norte",position:n,label:n+".º triatlo",min_km:null,max_km:null,rule:"Qualquer triatlo oficial no Norte"}))}
+];
+
+/* ------------------------------------------------------------------ util */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s ?? "").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ");
+const km = n => String(Number(n)).replace(".",",") + " km";
+const fmtDate = d => d ? new Date(d + (d.length===10 ? "T12:00:00" : "")).toLocaleDateString("pt-PT",{day:"numeric",month:"short",year:"numeric"}) : "";
+const safeUrl = u => /^https:\/\//i.test(String(u||"")) ? u : null;
+const typeLabel = t => ({ superacao:"Superação", regional:"Regional", nacional:"Nacional" })[t] || t;
+const sportLabel = t => ({ estrada:"Estrada", trail:"Trail", triatlo:"Triatlo" })[t] || "";
+const SPORTS = [
+  { id:"estrada", name:"Estrada", text:"10K, meias maratonas e outras provas de estrada com classificação oficial.",
+    icon:`<svg width="74" height="74" viewBox="0 0 74 74" fill="none" stroke="#d9b45e" stroke-width="2"><path d="M26 70 L34 4 M48 70 L40 4"/><path d="M37 10v8M37 28v10M37 48v12" stroke-dasharray="1 0"/></svg>` },
+  { id:"trail", name:"Trail", text:"Trilhos de montanha, do curto ao longo, em provas oficiais cronometradas.",
+    icon:`<svg width="80" height="74" viewBox="0 0 80 74" fill="none" stroke="#d9b45e" stroke-width="2"><path d="M2 66 L28 22 L40 40 L54 14 L78 66 Z"/><path d="M48 25 l6 -11 l6 11" /></svg>` },
+  { id:"triatlo", name:"Triatlo", text:"Natação, ciclismo e corrida. Qualquer distância, de super sprint para cima.",
+    icon:`<svg width="80" height="74" viewBox="0 0 80 74" fill="none" stroke="#d9b45e" stroke-width="2"><path d="M4 22 q8 -8 16 0 t16 0"/><circle cx="20" cy="52" r="12"/><circle cx="56" cy="52" r="12"/><path d="M20 52 L34 34 H50 L56 52 M34 34 L42 52"/></svg>` }
+];
+/* a distância cumpre a etapa? (mínimo com margem de 0,3 km quando não há máximo) */
+function distOk(stage, d){
+  d = Number(d);
+  const min = stage.min_km == null ? null : Number(stage.min_km), max = stage.max_km == null ? null : Number(stage.max_km);
+  if(min != null && d < min - (max == null ? 0.3 : 0)) return false;
+  if(max != null && d > max) return false;
+  return true;
+}
+const STATUS = { pendente:["Em validação","warn"], aprovado:["Validada","ok"], rejeitado:["Rejeitada","bad"] };
+function showMsg(el, text, kind="err"){ el.textContent = text; el.className = "msg show " + kind; }
+/* confirmação em dois cliques (as janelas nativas de confirmação são bloqueadas em alguns sítios) */
+function twoStep(btn, label, fn){ btn.onclick = async () => { if(btn.dataset.armed){ btn.disabled = true; try{ await fn(); }catch(e){ btn.disabled = false; btn.textContent = e.message; } return; } btn.dataset.armed = "1"; const old = btn.textContent; btn.textContent = label; setTimeout(() => { if(!btn.disabled){ delete btn.dataset.armed; btn.textContent = old; } }, 4000); }; }
+function uid(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2)); }
+async function sha(s){ try{ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch{ return "plain:"+s; } }
+
+function validateClaim(d, stage){
+  if(!d.race_name || d.race_name.trim().length < 3) return "Indica o nome da prova.";
+  if(!d.race_date) return "Indica a data da prova.";
+  if(new Date(d.race_date) > new Date()) return "A data da prova não pode ser no futuro.";
+  if(!d.bib || !d.bib.trim()) return "Indica o teu dorsal.";
+  if(!d.name_on_results || d.name_on_results.trim().length < 3) return "Indica o teu nome tal como aparece na classificação.";
+  if(!(Number(d.distance_km) > 0)) return "Indica a distância oficial da prova.";
+  if(!distOk(stage, d.distance_km)) return `Esta distância não serve para esta etapa: ${stage.rule}.`;
+  if(!d.results_url || !safeUrl(d.results_url)) return "Cola o link da classificação oficial (tem de começar por https://).";
+  return null;
+}
+
+/* ============================================================ MODO DEMO */
+function localStore(){
+  const K = "etapa_demo_v1";
+  let s;
+  try{ s = JSON.parse(localStorage.getItem(K)); }catch{ s = null; }
+  s = s || { users:[], session:null, enrollments:[], claims:[], interests:[], reports:[] };
+  s.races = s.races || [];
+  const save = () => { try{ localStorage.setItem(K, JSON.stringify(s)); }catch{} };
+  const listeners = [];
+  const emit = () => listeners.forEach(f => f());
+  const me = () => s.users.find(u => u.id === s.session) || null;
+  const need = () => { const u = me(); if(!u) throw new Error("Tens de entrar na tua conta."); return u; };
+  const needAdmin = () => { const u = need(); if(!u.is_admin) throw new Error("Só administradores."); return u; };
+  const bibFree = (d, exceptId) => {
+    const same = x => norm(x.race_name) === norm(d.race_name) && x.race_date === d.race_date && norm(x.bib) === norm(d.bib);
+    if(s.races.some(r => r.id !== exceptId && ["pendente","aprovado"].includes(r.verify_status) && same(r)) || s.claims.some(c => c.status !== "rejeitado" && same(c)))
+      throw new Error("Este dorsal já foi usado nesta prova. Se achas que é engano, usa o botão “Reportar”.");
+  };
+  const profileOf = id => { const u = s.users.find(x => x.id === id); return u ? { full_name:u.full_name, email:u.email } : { full_name:"?", email:"" }; };
+  return {
+    mode:"demo",
+    onAuthChange(f){ listeners.push(f); },
+    reset(){ try{ localStorage.removeItem(K); }catch{} location.hash = "#/"; location.reload(); },
+    async getUser(){ const u = me(); return u ? { id:u.id, email:u.email } : null; },
+    async getProfile(){ const u = me(); return u ? { id:u.id, full_name:u.full_name, email:u.email, is_admin:u.is_admin, visibility:u.visibility || "privado" } : null; },
+    async signUp(email, password, full_name){
+      email = email.trim().toLowerCase();
+      if(s.users.some(u => u.email === email)) throw new Error("Já existe uma conta com este email.");
+      const u = { id:uid(), email, pw:await sha(password), full_name:full_name.trim(), is_admin:s.users.length === 0, created_at:new Date().toISOString() };
+      s.users.push(u); s.session = u.id; save(); emit();
+      return { needsConfirm:false };
+    },
+    async signIn(email, password){
+      const u = s.users.find(x => x.email === email.trim().toLowerCase());
+      if(!u || u.pw !== await sha(password)) throw new Error("Email ou palavra-passe errados.");
+      s.session = u.id; save(); emit();
+    },
+    async signOut(){ s.session = null; save(); emit(); },
+    async listCircuits(){ return structuredClone(SEED_CIRCUITS); },
+    async listEnrollments(){ const u = me(); return u ? s.enrollments.filter(e => e.user_id === u.id) : []; },
+    async enroll(circuit_id){
+      const u = need();
+      if(!s.enrollments.some(e => e.user_id === u.id && e.circuit_id === circuit_id))
+        s.enrollments.push({ user_id:u.id, circuit_id, created_at:new Date().toISOString() });
+      save();
+    },
+    async listMyClaims(){ const u = me(); return u ? s.claims.filter(c => c.user_id === u.id).sort((a,b)=>b.created_at.localeCompare(a.created_at)) : []; },
+    async createClaim(d){
+      const u = need();
+      if(!s.enrollments.some(e => e.user_id === u.id && e.circuit_id === d.circuit_id)) throw new Error("Entra primeiro no circuito.");
+      const live = s.claims.filter(c => c.status !== "rejeitado");
+      if(live.some(c => c.user_id === u.id && c.stage_id === d.stage_id)) throw new Error("Já tens um pedido para esta etapa.");
+      if(live.some(c => norm(c.race_name) === norm(d.race_name) && c.race_date === d.race_date && norm(c.bib) === norm(d.bib)))
+        throw new Error("Este dorsal já foi reclamado nesta prova. Se achas que é engano, usa o botão “Reportar”.");
+      s.claims.push({ ...d, id:uid(), user_id:u.id, status:"pendente", created_at:new Date().toISOString() });
+      save();
+    },
+    async deleteClaim(id){
+      const u = need();
+      s.claims = s.claims.filter(c => !(c.id === id && c.user_id === u.id && c.status === "pendente")); save();
+    },
+    async listClaimsForReview(status){
+      needAdmin();
+      return s.claims.filter(c => c.status === status).sort((a,b)=>a.created_at.localeCompare(b.created_at))
+        .map(c => ({ ...c, profile:profileOf(c.user_id) }));
+    },
+    async reviewClaim(id, patch){
+      const a = needAdmin();
+      const c = s.claims.find(x => x.id === id); if(!c) throw new Error("Pedido não encontrado.");
+      Object.assign(c, patch, { reviewed_at:new Date().toISOString(), reviewed_by:a.id }); save();
+    },
+    async listInterests(){ const u = me(); return u ? s.interests.filter(i => i.user_id === u.id) : []; },
+    async registerInterest(circuit_id){
+      const u = need();
+      if(!s.interests.some(i => i.user_id === u.id && i.circuit_id === circuit_id))
+        s.interests.push({ user_id:u.id, circuit_id, created_at:new Date().toISOString() });
+      save();
+    },
+    async listAllInterests(){ needAdmin(); return s.interests.map(i => ({ ...i, profile:profileOf(i.user_id) })); },
+    async report(d){ const u = need(); s.reports.push({ ...d, id:uid(), reporter_id:u.id, created_at:new Date().toISOString() }); save(); },
+    async listReports(){ needAdmin(); return s.reports.map(r => ({ ...r, profile:profileOf(r.reporter_id) })).reverse(); },
+    /* --- estante --- */
+    async setVisibility(v){ const u = need(); u.visibility = v; save(); },
+    async getProfileCard(id){
+      const o = s.users.find(x => x.id === id), v = me();
+      if(!o) return null;
+      const ok = (v && (v.id === id || v.is_admin)) || o.visibility === "publico";
+      return ok ? { id:o.id, full_name:o.full_name, visibility:o.visibility || "privado" } : null;
+    },
+    async listShelf(userId){
+      if(!(await this.getProfileCard(userId))) return [];
+      const sportOf = cid => (SEED_CIRCUITS.find(c => c.id === cid) || {}).sport;
+      return [
+        ...s.races.filter(r => r.user_id === userId).map(r => ({ id:r.id, user_id:r.user_id, source:"prova", sport:r.sport, race_name:r.race_name, race_date:r.race_date, race_location:r.race_location, distance_km:r.distance_km, finish_time:r.official_time || r.finish_time, position:r.position, category:r.category, verified:r.verify_status === "aprovado", verify_status:r.verify_status, admin_note:r.admin_note, circuit_id:null })),
+        ...s.claims.filter(c => c.user_id === userId && c.status === "aprovado").map(c => ({ id:c.id, user_id:c.user_id, source:"circuito", sport:sportOf(c.circuit_id), race_name:c.race_name, race_date:c.race_date, race_location:c.race_location, distance_km:c.distance_km, finish_time:c.official_time, position:c.position, category:c.category, verified:true, verify_status:"aprovado", circuit_id:c.circuit_id, stage_id:c.stage_id }))
+      ];
+    },
+    async addRace(d){
+      const u = need();
+      if(d.verify_status === "pendente") bibFree(d);
+      s.races.push({ ...d, id:uid(), user_id:u.id, created_at:new Date().toISOString() }); save();
+    },
+    async deleteRace(id){ const u = need(); s.races = s.races.filter(r => !(r.id === id && r.user_id === u.id)); save(); },
+    async requestRaceVerification(id, d){
+      const u = need();
+      const r = s.races.find(x => x.id === id && x.user_id === u.id && ["nenhum","rejeitado"].includes(x.verify_status));
+      if(!r) throw new Error("Não é possível pedir verificação desta prova.");
+      bibFree({ ...r, ...d }, id);
+      Object.assign(r, d, { verify_status:"pendente", admin_note:null }); save();
+    },
+    async listRacesForReview(status){
+      needAdmin();
+      return s.races.filter(r => r.verify_status === status).sort((a,b) => a.created_at.localeCompare(b.created_at))
+        .map(r => ({ ...r, status:r.verify_status, profile:profileOf(r.user_id) }));
+    },
+    async reviewRace(id, patch){
+      const a = needAdmin();
+      const r = s.races.find(x => x.id === id); if(!r) throw new Error("Prova não encontrada.");
+      const { status, ...rest } = patch;
+      Object.assign(r, rest, { verify_status:status, reviewed_at:new Date().toISOString(), reviewed_by:a.id }); save();
+    }
+  };
+}
+
+/* ======================================================= MODO SUPABASE */
+async function supabaseStore(){
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+  const tr = e => {
+    const m = e?.message || String(e);
+    if(e?.code === "23505" || /duplicate key/.test(m))
+      return /one_per_stage/.test(m) ? "Já tens um pedido para esta etapa." : "Este dorsal já foi reclamado nesta prova. Se achas que é engano, usa o botão “Reportar”.";
+    if(/distancia_fora_da_etapa/.test(m)) return "Esta distância não serve para esta etapa: " + m.split("distancia_fora_da_etapa: ")[1] + ".";
+    if(/Invalid login/i.test(m)) return "Email ou palavra-passe errados.";
+    if(/Email not confirmed/i.test(m)) return "Confirma primeiro o teu email (vê a caixa de correio).";
+    if(/already registered/i.test(m)) return "Já existe uma conta com este email.";
+    if(/row-level security|permission denied/i.test(m)) return "Não tens permissão para fazer isto.";
+    if(/Password should be/i.test(m)) return "A palavra-passe tem de ter pelo menos 8 caracteres.";
+    if(/nao_permitido/.test(m)) return "Não é possível pedir verificação desta prova.";
+    if(/dados_em_falta/.test(m)) return "Falta o dorsal, o nome ou o link da classificação.";
+    return m;
+  };
+  const chk = ({ data, error }) => { if(error) throw new Error(tr(error)); return data; };
+  let cachedUser = null;
+  const user = async () => { const { data } = await sb.auth.getSession(); cachedUser = data.session?.user || null; return cachedUser; };
+  const need = async () => { const u = await user(); if(!u) throw new Error("Tens de entrar na tua conta."); return u; };
+  return {
+    mode:"live",
+    onAuthChange(f){ sb.auth.onAuthStateChange(() => setTimeout(f, 0)); },
+    async getUser(){ const u = await user(); return u ? { id:u.id, email:u.email } : null; },
+    async getProfile(){ const u = await user(); if(!u) return null; return chk(await sb.from("profiles").select("id,full_name,email,is_admin,visibility").eq("id", u.id).single()); },
+    async signUp(email, password, full_name){
+      const { data, error } = await sb.auth.signUp({ email:email.trim(), password, options:{ data:{ full_name:full_name.trim() }, emailRedirectTo:location.origin + location.pathname } });
+      if(error) throw new Error(tr(error));
+      return { needsConfirm: !data.session };
+    },
+    async signIn(email, password){ chk(await sb.auth.signInWithPassword({ email:email.trim(), password })); },
+    async signOut(){ await sb.auth.signOut(); },
+    async listCircuits(){
+      const rows = chk(await sb.from("circuits").select("*, stages:circuit_stages(*)").eq("active", true).order("sort"));
+      rows.forEach(c => c.stages.sort((a,b) => a.position - b.position));
+      return rows;
+    },
+    async listEnrollments(){ const u = await user(); if(!u) return []; return chk(await sb.from("enrollments").select("*").eq("user_id", u.id)); },
+    async enroll(circuit_id){ const u = await need(); chk(await sb.from("enrollments").upsert({ user_id:u.id, circuit_id }, { onConflict:"user_id,circuit_id", ignoreDuplicates:true })); },
+    async listMyClaims(){ const u = await user(); if(!u) return []; return chk(await sb.from("claims").select("*").eq("user_id", u.id).order("created_at", { ascending:false })); },
+    async createClaim(d){ const u = await need(); chk(await sb.from("claims").insert({ ...d, user_id:u.id })); },
+    async deleteClaim(id){ chk(await sb.from("claims").delete().eq("id", id).eq("status", "pendente")); },
+    async listClaimsForReview(status){
+      return chk(await sb.from("claims").select("*, profile:profiles!claims_user_id_fkey(full_name,email)").eq("status", status).order("created_at", { ascending: status === "pendente" }).limit(200));
+    },
+    async reviewClaim(id, patch){ const u = await need(); chk(await sb.from("claims").update({ ...patch, reviewed_at:new Date().toISOString(), reviewed_by:u.id }).eq("id", id)); },
+    async listInterests(){ const u = await user(); if(!u) return []; return chk(await sb.from("medal_interests").select("*").eq("user_id", u.id)); },
+    async registerInterest(circuit_id){ const u = await need(); chk(await sb.from("medal_interests").upsert({ user_id:u.id, circuit_id }, { onConflict:"user_id,circuit_id", ignoreDuplicates:true })); },
+    async listAllInterests(){ return chk(await sb.from("medal_interests").select("*, profile:profiles(full_name,email)").order("created_at", { ascending:false })); },
+    async report(d){ const u = await need(); chk(await sb.from("reports").insert({ ...d, reporter_id:u.id })); },
+    async listReports(){ return chk(await sb.from("reports").select("*, profile:profiles(full_name,email)").order("created_at", { ascending:false }).limit(200)); },
+    /* --- estante --- */
+    async setVisibility(v){ const u = await need(); chk(await sb.from("profiles").update({ visibility:v }).eq("id", u.id)); },
+    async getProfileCard(id){ const rows = chk(await sb.from("profile_cards").select("*").eq("id", id)); return rows[0] || null; },
+    async listShelf(userId){ return chk(await sb.from("shelf").select("*").eq("user_id", userId)); },
+    async addRace(d){ const u = await need(); chk(await sb.from("races").insert({ ...d, user_id:u.id })); },
+    async deleteRace(id){ chk(await sb.from("races").delete().eq("id", id)); },
+    async requestRaceVerification(id, d){ chk(await sb.rpc("request_race_verification", { p_id:id, p_bib:d.bib, p_name:d.name_on_results, p_url:d.results_url })); },
+    async listRacesForReview(status){
+      const rows = chk(await sb.from("races").select("*, profile:profiles!races_user_id_fkey(full_name,email)").eq("verify_status", status).order("created_at").limit(200));
+      return rows.map(r => ({ ...r, status:r.verify_status }));
+    },
+    async reviewRace(id, patch){
+      const u = await need(); const { status, ...rest } = patch;
+      chk(await sb.from("races").update({ ...rest, verify_status:status, reviewed_at:new Date().toISOString(), reviewed_by:u.id }).eq("id", id));
+    }
+  };
+}
+
+/* ================================================================ estado */
+let store, me = null, circuits = [], enrollments = [], myClaims = [], interests = [], myShelf = [];
+
+async function loadAll(){
+  me = await store.getProfile().catch(() => null);
+  circuits = await store.listCircuits().catch(e => { console.error(e); return []; });
+  if(me){
+    [enrollments, myClaims, interests, myShelf] = await Promise.all([store.listEnrollments(), store.listMyClaims(), store.listInterests(), store.listShelf(me.id).catch(e => { console.error(e); return []; })]);
+  } else { enrollments = []; myClaims = []; interests = []; myShelf = []; }
+}
+const isEnrolled = cid => enrollments.some(e => e.circuit_id === cid);
+const claimFor = stageId => myClaims.find(c => c.stage_id === stageId && c.status !== "rejeitado") || myClaims.find(c => c.stage_id === stageId);
+function progress(c){
+  const done = c.stages.filter(st => myClaims.some(x => x.stage_id === st.id && x.status === "aprovado")).length;
+  return { done, total:c.stages.length, complete: done === c.stages.length && c.stages.length > 0 };
+}
+
+/* ================================================================ medalha */
+function medalSVG(c, state, size=200){
+  // state: "locked" (grafite), "progress" (grafite com anel parcial), "gold"
+  const id = "g" + Math.random().toString(36).slice(2,8);
+  const p = c ? progress(c) : { done:0, total:3 };
+  const gold = state === "gold";
+  const face = gold ? `url(#${id})` : "#2a2a27";
+  const rim = gold ? "#f3d88f" : "#45433d";
+  const ink = gold ? "#3b2a07" : "#8d897e";
+  const frac = p.total ? p.done / p.total : 0;
+  const r = 78, circ = 2 * Math.PI * r;
+  const label = c ? esc(c.name) : "Etapa.";
+  return `<svg width="${size}" height="${size*1.25}" viewBox="0 0 200 250" role="img" aria-label="Medalha ${label}">
+    <defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff1bf"/><stop offset=".45" stop-color="#d9b45e"/><stop offset="1" stop-color="#7a5a1c"/></radialGradient></defs>
+    <path d="M70 0 L100 60 L130 0 Z" fill="${gold ? "#7d1f1a" : "#24231f"}"/>
+    <path d="M55 0 h30 l20 55 h-25 Z" fill="${gold ? "#a8322a" : "#302f2a"}"/>
+    <path d="M145 0 h-30 l-20 55 h25 Z" fill="${gold ? "#a8322a" : "#302f2a"}"/>
+    <circle cx="100" cy="150" r="88" fill="${face}" stroke="${rim}" stroke-width="3"/>
+    <circle cx="100" cy="150" r="${r}" fill="none" stroke="${gold ? "#b48a33" : "#38372f"}" stroke-width="1.5" stroke-dasharray="2 5"/>
+    ${!gold && frac > 0 ? `<circle cx="100" cy="150" r="${r}" fill="none" stroke="#d9b45e" stroke-width="3" stroke-dasharray="${circ*frac} ${circ}" transform="rotate(-90 100 150)" stroke-linecap="round"/>` : ""}
+    <text x="100" y="146" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="40" fill="${ink}">E.</text>
+    <text x="100" y="176" text-anchor="middle" font-family="Courier New,monospace" font-size="11" letter-spacing="1" fill="${ink}">${label.toUpperCase().slice(0,22)}</text>
+    <text x="100" y="196" text-anchor="middle" font-family="Courier New,monospace" font-size="10" fill="${ink}">${p.done}/${p.total}</text>
+  </svg>`;
+}
+
+/* ================================================================ nav */
+function renderNav(){
+  const h = location.hash || "#/";
+  const link = (href, text) => `<a href="${href}" class="${h === href ? "on" : ""}">${text}</a>`;
+  $("#nav").innerHTML = link("#/", "Circuitos") +
+    (me ? link("#/eu", "Estante") + link("#/amigos", "Amigos") + (me.is_admin ? link("#/admin", "Validação") : "") + `<a href="#" id="logout">Sair</a>`
+        : link("#/entrar", "Entrar"));
+  const lo = $("#logout");
+  if(lo) lo.onclick = async e => { e.preventDefault(); await store.signOut(); location.hash = "#/"; };
+}
+
+/* ================================================================ vistas */
+function circuitCard(c){
+  const p = progress(c), enrolled = isEnrolled(c.id);
+  return `<a class="card link" href="#/c/${esc(c.id)}">
+    <div><span class="tag">${sportLabel(c.sport)}</span><span class="tag">${typeLabel(c.type)}</span>${c.is_example ? `<span class="tag ex">Exemplo</span>` : ""}${enrolled ? `<span class="tag ok">Inscrito</span>` : ""}</div>
+    <h3 style="margin-top:14px">${esc(c.name)}</h3>
+    <p class="muted" style="margin:0">${esc(c.description)}</p>
+    <div class="chips">${c.stages.map((st,i) => {
+      const cl = claimFor(st.id);
+      const cls = cl?.status === "aprovado" ? "done" : cl?.status === "pendente" ? "pend" : "";
+      return (i ? `<span class="arrow">→</span>` : "") + `<span class="chip ${cls}">${esc(st.label)}</span>`;
+    }).join("")}</div>
+    ${enrolled ? `<div class="mono small muted">${p.done} de ${p.total} etapas validadas</div><div class="bar"><i style="width:${p.total ? p.done/p.total*100 : 0}%"></i></div>` : `<span class="mono small">Ver circuito →</span>`}
+  </a>`;
+}
+
+function viewHome(){
+  return `<section class="hero">
+      <div>
+        <div class="kicker">Circuitos de provas oficiais</div>
+        <h1>Cada prova é uma <em>etapa</em>.<br>Completa o circuito.</h1>
+        <p class="lead">Guarda na tua estante todas as provas oficiais que corres. Completa circuitos para ganhar medalhas especiais, em digital ou em casa.</p>
+        <div class="spacer"></div>
+        ${me ? `<a class="btn" href="#/eu">A minha estante →</a>` : `<a class="btn" href="#/entrar?criar">Criar conta →</a> <a class="btn ghost" href="#/entrar">Já tenho conta</a>`}
+      </div>
+      <div class="medal-box">${medalSVG(null, "locked", 190)}</div>
+    </section>
+    <div class="kicker">Escolhe a modalidade</div>
+    <div class="grid g3">${SPORTS.map(sp => {
+      const list = circuits.filter(c => c.sport === sp.id);
+      const mine = list.filter(c => isEnrolled(c.id)).length;
+      return `<a class="card link sport ${list.length ? "" : "off"}" href="#/m/${sp.id}">
+        ${sp.icon}
+        <h2>${sp.name}</h2>
+        <p class="muted" style="margin:0 0 12px">${sp.text}</p>
+        <div class="count">${list.length ? `${list.length} ${list.length === 1 ? "circuito" : "circuitos"}` : "Em breve"}${mine ? ` · estás em ${mine}` : ""} →</div>
+      </a>`; }).join("")}</div>
+`;
+}
+
+function viewSport(id){
+  const sp = SPORTS.find(x => x.id === id);
+  if(!sp) return `<div class="empty">Modalidade não encontrada. <a href="#/">Voltar</a></div>`;
+  const list = circuits.filter(c => c.sport === id);
+  return `<a href="#/" class="mono small muted" style="text-decoration:none">← Modalidades</a>
+    <div class="spacer"></div>
+    <div class="kicker">Circuitos de</div>
+    <h1><em>${sp.name}</em></h1>
+    <p class="lead">${sp.text}</p>
+    <div class="spacer"></div>
+    ${list.length ? `<div class="grid g2">${list.map(circuitCard).join("")}</div>` : `<div class="empty">Ainda não há circuitos de ${sp.name.toLowerCase()}. Em breve.</div>`}`;
+}
+
+function stageRow(c, st, enrolled){
+  const cl = claimFor(st.id);
+  let right = "", sub = "";
+  if(cl){
+    const [txt, cls] = STATUS[cl.status];
+    sub = `${esc(cl.race_name)} · ${fmtDate(cl.race_date)} · dorsal ${esc(cl.bib)}` +
+      (cl.status === "aprovado" && cl.official_time ? ` · <span style="color:var(--gold)">${esc(cl.official_time)}</span>` : "") +
+      (cl.position ? ` · ${esc(cl.position)}.º` : "") + (cl.category ? ` (${esc(cl.category)})` : "") +
+      (cl.status === "rejeitado" && cl.admin_note ? `<br><span style="color:var(--bad)">Motivo: ${esc(cl.admin_note)}</span>` : "");
+    right = `<span class="tag ${cls}">${txt}</span>` +
+      (cl.status === "pendente" ? ` <button class="btn ghost sm" data-del="${esc(cl.id)}">Cancelar</button>` : "") +
+      (cl.status === "rejeitado" && enrolled ? ` <button class="btn ghost sm" data-claim="${esc(st.id)}">Tentar outra vez</button>` : "");
+  } else {
+    sub = esc(st.rule);
+    right = enrolled ? `<button class="btn sm" data-claim="${esc(st.id)}">Reclamar etapa</button>` : `<span class="tag">Por fazer</span>`;
+  }
+  return `<div class="stage ${cl?.status === "aprovado" ? "done" : ""}">
+      <div class="num">${st.position}</div>
+      <div><div style="font-size:17px">${esc(st.label)}</div><div class="meta">${sub}</div></div>
+      <div class="act">${right}</div>
+    </div>
+    <div id="form-${esc(st.id)}"></div>`;
+}
+
+function viewCircuit(id){
+  const c = circuits.find(x => x.id === id);
+  if(!c) return `<div class="empty">Circuito não encontrado. <a href="#/">Voltar</a></div>`;
+  const enrolled = isEnrolled(c.id), p = progress(c);
+  const interested = interests.some(i => i.circuit_id === c.id);
+  return `<a href="#/m/${esc(c.sport)}" class="mono small muted" style="text-decoration:none">← ${esc(sportLabel(c.sport) || "Circuitos")}</a>
+    <div class="spacer"></div>
+    <div class="circuit-head">
+      <div>
+        <div><span class="tag">${sportLabel(c.sport)}</span><span class="tag">${typeLabel(c.type)}</span>${c.is_example ? `<span class="tag ex">Exemplo — circuito ainda não definido</span>` : ""}</div>
+        <h1 style="margin-top:14px">${esc(c.name)}</h1>
+        <p class="lead">${esc(c.description)}</p>
+        ${c.deadline ? `<p class="mono small muted">Prazo: ${fmtDate(c.deadline)}</p>` : ""}
+        <div class="spacer"></div>
+        ${!me ? `<a class="btn" href="#/entrar?criar">Cria conta para entrar →</a>`
+          : !enrolled ? `<button class="btn" id="enroll">Entrar no circuito</button>`
+          : p.complete ? `<span class="tag ok">Circuito completo</span>`
+          : `<span class="mono small muted">Estás inscrito · ${p.done} de ${p.total} etapas validadas</span>`}
+        <div class="msg" id="cmsg"></div>
+      </div>
+      <div class="medal-box">${medalSVG(c, p.complete ? "gold" : "progress", 200)}</div>
+    </div>
+    ${p.complete ? `<div class="card" style="border-color:#5c4a1f;margin-bottom:24px">
+        <div class="kicker" style="color:var(--gold)">Medalha conquistada</div>
+        <h3>Completaste o circuito ${esc(c.name)}.</h3>
+        <p class="muted">A tua medalha digital já está na tua coleção. Queres a medalha física em casa? ${esc(CONFIG.MEDAL_PRICE_LABEL)}.</p>
+        ${interested ? `<span class="tag ok">Pedido registado — vamos contactar-te por email</span>`
+          : `<button class="btn gold" id="interest">Quero a medalha física</button>
+             <p class="small muted" style="margin-top:8px">Nesta fase de teste ainda não há pagamento: registamos o teu interesse e contactamos-te por email.</p>`}
+      </div>` : ""}
+    <div class="kicker">Etapas</div>
+    <div>${c.stages.map(st => stageRow(c, st, enrolled)).join("")}</div>
+    <div class="spacer"></div>
+    <p class="small muted">Só contam provas oficiais com classificação pública. Cada dorsal só pode ser reclamado uma vez, e o nome na classificação tem de corresponder ao da tua conta.
+      ${me ? `<a href="#" id="reportlink">Reportar um registo suspeito</a>` : ""}</p>
+    <div id="reportbox"></div>`;
+}
+
+function claimForm(c, st){
+  const today = new Date().toISOString().slice(0,10);
+  return `<form class="inline-form" id="claimform">
+    <div class="kicker">Reclamar etapa ${st.position} · ${esc(st.label)}</div>
+    ${(() => { const opts = myShelf.filter(i => i.source === "prova" && i.sport === c.sport);
+      return opts.length ? `<label>Usar uma prova da tua estante</label><select id="fromshelf"><option value="">— Escrever à mão —</option>${opts.map(o => `<option value="${esc(o.id)}">${esc(o.race_name)} · ${fmtDate(o.race_date)} · ${km(o.distance_km)}</option>`).join("")}</select>` : ""; })()}
+    <div class="row">
+      <div><label>Nome da prova</label><input name="race_name" required maxlength="160" placeholder="Ex.: 10K de …"></div>
+      <div><label>Data da prova</label><input name="race_date" type="date" required max="${today}"></div>
+    </div>
+    <div class="row">
+      <div><label>Local</label><input name="race_location" maxlength="120" placeholder="Concelho"></div>
+      <div><label>${c.sport === "triatlo" ? "Distância total (km)" : "Distância oficial (km)"}</label><input name="distance_km" type="number" step="any" min="0" required value="${st.min_km != null && st.max_km == null ? (st.min_km == 21 ? 21.1 : st.min_km) : ""}" placeholder="${c.sport === "triatlo" ? "Ex.: 25,75 (sprint)" : ""}"></div>
+    </div>
+    <div class="row">
+      <div><label>Dorsal</label><input name="bib" required maxlength="20"></div>
+      <div><label>O teu nome na classificação</label><input name="name_on_results" required maxlength="120" value="${esc(me.full_name)}"></div>
+    </div>
+    <label>Link da classificação oficial</label><input name="results_url" type="url" required placeholder="https://…">
+    <label>Notas (opcional)</label><textarea name="note" rows="2" maxlength="500" placeholder="Ex.: estou na página 3 da classificação"></textarea>
+    <label class="check"><input type="checkbox" name="ok" required> Confirmo que fui eu que corri esta prova com este dorsal.</label>
+    <div class="msg" id="claimmsg"></div>
+    <div class="spacer"></div>
+    <button class="btn" type="submit">Enviar para validação</button>
+    <button class="btn ghost" type="button" id="cancelclaim">Cancelar</button>
+  </form>`;
+}
+
+function bindCircuit(id){
+  const c = circuits.find(x => x.id === id); if(!c) return;
+  const en = $("#enroll");
+  if(en) en.onclick = async () => { en.disabled = true; try{ await store.enroll(c.id); await refresh(); }catch(e){ showMsg($("#cmsg"), e.message); en.disabled = false; } };
+  const it = $("#interest");
+  if(it) it.onclick = async () => { it.disabled = true; try{ await store.registerInterest(c.id); await refresh(); }catch(e){ showMsg($("#cmsg"), e.message); it.disabled = false; } };
+  $$("[data-del]").forEach(b => twoStep(b, "Confirmar cancelamento", async () => { await store.deleteClaim(b.dataset.del); await refresh(); }));
+  $$("[data-claim]").forEach(b => b.onclick = () => {
+    $$(".inline-form").forEach(f => f.remove());
+    const st = c.stages.find(s => s.id === b.dataset.claim);
+    const box = document.getElementById("form-" + st.id);
+    box.innerHTML = claimForm(c, st);
+    const f = $("#claimform");
+    f.querySelector("[name=race_name]").focus();
+    $("#cancelclaim").onclick = () => f.remove();
+    const fs = $("#fromshelf");
+    if(fs) fs.onchange = () => {
+      const o = myShelf.find(i => i.id === fs.value); if(!o) return;
+      f.race_name.value = o.race_name; f.race_date.value = o.race_date; f.race_location.value = o.race_location || ""; f.distance_km.value = o.distance_km;
+    };
+    const nameInput = f.querySelector("[name=name_on_results]");
+    nameInput.oninput = () => {
+      if(norm(nameInput.value) !== norm(me.full_name)) showMsg($("#claimmsg"), "Atenção: este nome é diferente do nome da tua conta. O pedido pode ser rejeitado.", "info");
+      else $("#claimmsg").className = "msg";
+    };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(f));
+      const d = {
+        circuit_id:c.id, stage_id:st.id, race_name:fd.race_name.trim(), race_date:fd.race_date,
+        race_location:(fd.race_location||"").trim() || null, distance_km:Number(fd.distance_km),
+        bib:fd.bib.trim(), name_on_results:fd.name_on_results.trim(), results_url:fd.results_url.trim(),
+        note:(fd.note||"").trim() || null
+      };
+      const err = validateClaim(d, st);
+      if(err) return showMsg($("#claimmsg"), err);
+      const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+      try{ await store.createClaim(d); await refresh(); }
+      catch(ex){ showMsg($("#claimmsg"), ex.message); btn.disabled = false; }
+    };
+  });
+  const rl = $("#reportlink");
+  if(rl) rl.onclick = e => {
+    e.preventDefault();
+    $("#reportbox").innerHTML = `<form class="inline-form" id="reportform">
+      <div class="kicker">Reportar</div>
+      <p class="small muted" style="margin:0">Diz-nos o que viste (ex.: dorsal reclamado por outra pessoa, prova que não é oficial). Lemos todos os reportes.</p>
+      <label>Mensagem</label><textarea name="message" rows="3" required minlength="5" maxlength="2000"></textarea>
+      <div class="msg" id="repmsg"></div><div class="spacer"></div>
+      <button class="btn" type="submit">Enviar reporte</button></form>`;
+    $("#reportform").onsubmit = async ev => {
+      ev.preventDefault();
+      const m = ev.target.message.value.trim();
+      if(m.length < 5) return showMsg($("#repmsg"), "Escreve um pouco mais.");
+      try{ await store.report({ circuit_id:c.id, message:m }); showMsg($("#repmsg"), "Obrigado. Vamos ver isto.", "ok"); ev.target.querySelector("button").disabled = true; }
+      catch(ex){ showMsg($("#repmsg"), ex.message); }
+    };
+  };
+}
+
+/* ================================================================ estante */
+function raceMedalSVG(it, size=96){
+  const id = "r" + Math.random().toString(36).slice(2,8);
+  const v = it.verified, pend = it.verify_status === "pendente";
+  let name = String(it.race_name || "").trim().toUpperCase();
+  if(name.length > 30) name = name.slice(0,29).trim() + "…";
+  const d = Number(it.distance_km);
+  const dl = it.sport === "triatlo" ? "Triatlo" : Math.abs(d - 21.1) < 0.4 ? "Meia" : Math.abs(d - 42.2) < 0.6 ? "Maratona" : (String(Math.round(d*10)/10).replace(".",",") + "K");
+  const year = String(it.race_date || "").slice(0,4);
+  const face = v ? `url(#${id}g)` : "#22221f", rim = v ? "#f4f4f4" : "#4a4842", ink = v ? "#2b2b2b" : "#8d897e";
+  const fs = name.length > 24 ? 5.6 : name.length > 16 ? 6.4 : 7.2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Medalha ${esc(it.race_name)}">
+    <defs>
+      <radialGradient id="${id}g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9c7c0"/><stop offset="1" stop-color="#6d6b64"/></radialGradient>
+      <path id="${id}a" d="M 10.5 50 A 39.5 39.5 0 0 1 89.5 50"/>
+    </defs>
+    <circle cx="50" cy="50" r="47" fill="${face}" stroke="${rim}" stroke-width="2" ${v ? "" : `stroke-dasharray="3 4"`}/>
+    <circle cx="50" cy="50" r="33" fill="none" stroke="${v ? "#9a978f" : "#34332e"}" stroke-width="1"/>
+    <text font-family="Courier New,monospace" font-size="${fs}" font-weight="700" letter-spacing=".4" fill="${ink}"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(name)}</textPath></text>
+    <text x="50" y="55" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="${dl.length > 6 ? 13 : 17}" fill="${ink}">${esc(dl)}</text>
+    <text x="50" y="69" text-anchor="middle" font-family="Courier New,monospace" font-size="8" fill="${ink}">${esc(year)}</text>
+    ${pend ? `<circle cx="86" cy="14" r="7" fill="#dba845"/>` : ""}
+    ${v ? `<circle cx="86" cy="14" r="8" fill="#86b97f"/><path d="M82 14 l3 3 l5 -6" stroke="#10200d" stroke-width="2" fill="none"/>` : ""}
+  </svg>`;
+}
+
+/* tira da estante as provas registadas à mão que já foram validadas num circuito */
+function dedupeShelf(items){
+  const keys = new Set(items.filter(i => i.source === "circuito").map(i => norm(i.race_name) + "|" + i.race_date));
+  return items.filter(i => i.source === "circuito" || !keys.has(norm(i.race_name) + "|" + i.race_date))
+    .sort((a,b) => String(b.race_date).localeCompare(String(a.race_date)));
+}
+function shelfStats(items){
+  const kmTot = items.reduce((t,i) => t + (Number(i.distance_km) || 0), 0);
+  const ver = items.filter(i => i.verified).length;
+  const half = items.filter(i => i.sport === "estrada" && Number(i.distance_km) >= 21 && Number(i.distance_km) < 30).length;
+  return `<div class="stats">
+    <div><b>${items.length}</b><span>${items.length === 1 ? "prova" : "provas"}</span></div>
+    <div><b>${String(Math.round(kmTot)).replace(/\B(?=(\d{3})+(?!\d))/g," ")}</b><span>km em provas</span></div>
+    <div><b>${ver}</b><span>verificadas</span></div>
+    <div><b>${half}</b><span>meias maratonas</span></div>
+  </div>`;
+}
+function completedCircuits(items){
+  return circuits.filter(c => {
+    const got = new Set(items.filter(i => i.source === "circuito" && i.circuit_id === c.id).map(i => i.stage_id));
+    return c.stages.length && c.stages.every(st => got.has(st.id));
+  });
+}
+function raceCard(it, owner){
+  const circ = it.circuit_id ? circuits.find(c => c.id === it.circuit_id) : null;
+  let badge;
+  if(it.verified) badge = `<span class="tag ok">Verificada</span>`;
+  else if(it.verify_status === "pendente") badge = `<span class="tag warn">Em verificação</span>`;
+  else if(it.verify_status === "rejeitado") badge = `<span class="tag bad">Não verificada</span>`;
+  else badge = `<span class="tag">Não verificada</span>`;
+  let acts = "";
+  if(owner && it.source === "prova"){
+    if(["nenhum","rejeitado"].includes(it.verify_status)) acts += `<button class="btn ghost sm" data-verify="${esc(it.id)}">${it.verify_status === "rejeitado" ? "Pedir outra vez" : "Pedir verificação"}</button>`;
+    acts += `<button class="btn ghost sm" data-delrace="${esc(it.id)}">Apagar</button>`;
+  }
+  return `<div class="rm">
+    ${raceMedalSVG(it, 124)}
+    <div class="nm">${esc(it.race_name)}</div>
+    <div class="mt">${fmtDate(it.race_date)} · ${km(it.distance_km)}</div>
+    ${it.finish_time ? `<div class="mt" style="color:var(--ink)">${esc(it.finish_time)}${it.position ? ` · ${esc(it.position)}.º` : ""}</div>` : ""}
+    <div style="margin-top:6px">${badge}</div>
+    ${circ ? `<div class="mt">Circuito ${esc(circ.name)}</div>` : ""}
+    ${owner && it.verify_status === "rejeitado" && it.admin_note ? `<div class="mt" style="color:var(--bad)">${esc(it.admin_note)}</div>` : ""}
+    ${acts ? `<div class="acts">${acts}</div>` : ""}
+  </div>`;
+}
+
+function viewMe(){
+  if(!me) { location.hash = "#/entrar"; return ""; }
+  const items = dedupeShelf(myShelf);
+  const mine = circuits.filter(c => isEnrolled(c.id));
+  const vis = me.visibility || "privado";
+  const link = location.href.split("#")[0] + "#/p/" + me.id;
+  const nameOf = id => { for(const c of circuits){ const st = c.stages.find(x => x.id === id); if(st) return `${c.name} · ${st.label}`; } return id; };
+  return `<div class="kicker">A minha estante</div>
+    <h1>${esc(me.full_name)}</h1>
+    <p class="mono small muted">${esc(me.email)}${me.is_admin ? " · administrador" : ""}</p>
+    ${shelfStats(items)}
+    <div class="spacer"></div>
+    <div class="card">
+      <div class="kicker">Quem vê a tua estante</div>
+      <div class="pills">
+        <button data-vis="privado" class="${vis === "privado" ? "on" : ""}">Só eu</button>
+        <button data-vis="amigos" disabled title="Em breve">Amigos (em breve)</button>
+        <button data-vis="publico" class="${vis === "publico" ? "on" : ""}">Pública, com link</button>
+      </div>
+      ${vis === "publico" ? `<div class="sharebox"><input id="sharelink" readonly value="${esc(link)}"><button class="btn sm" id="copylink">Copiar</button></div>
+        <p class="small muted" style="margin:8px 0 0">Quem tiver o link vê o teu nome, as tuas provas e os tempos. Nunca mostramos o dorsal, o email nem os links das classificações.${store.mode === "demo" ? " Na demonstração, o link só funciona neste navegador." : ""}</p>`
+        : `<p class="small muted" style="margin:8px 0 0">Neste momento só tu vês a tua estante.</p>`}
+      <div class="msg" id="vismsg"></div>
+    </div>
+    <div class="spacer"></div><div class="spacer"></div>
+    <div class="kicker">Medalhas de circuito</div>
+    ${mine.length ? `<div class="grid g2">${mine.map(c => { const p = progress(c); return `<a class="card link" href="#/c/${esc(c.id)}" style="display:flex;gap:18px;align-items:center">
+        <div>${medalSVG(c, p.complete ? "gold" : "progress", 90)}</div>
+        <div><h3>${esc(c.name)}</h3><div class="mono small muted">${p.complete ? "Completo" : `${p.done} de ${p.total} etapas`}</div></div></a>`; }).join("")}</div>`
+      : `<div class="empty">Ainda não entraste em nenhum circuito. <a href="#/">Ver circuitos →</a></div>`}
+    <div class="spacer"></div><div class="spacer"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="kicker" style="margin:0">Provas</div>
+      <button class="btn sm" id="addrace">+ Registar prova</button>
+    </div>
+    <p class="small muted">Regista qualquer prova oficial que tenhas feito, esteja ou não num circuito. Fica logo na estante; se quiseres o selo de verificada, pede a verificação.</p>
+    <div id="raceformbox"></div>
+    ${items.length ? `<div class="shelf">${items.map(i => raceCard(i, true)).join("")}</div>`
+      : `<div class="empty">A tua estante está vazia. Regista a tua primeira prova.</div>`}
+    ${myClaims.length ? `<div class="spacer"></div><div class="spacer"></div>
+    <div class="kicker">Os meus pedidos de circuito</div>
+    <div class="card" style="padding:8px 16px;overflow-x:auto"><table>
+      <tr><th>Etapa</th><th>Prova</th><th>Data</th><th>Dorsal</th><th>Tempo</th><th>Estado</th></tr>
+      ${myClaims.map(cl => `<tr><td>${esc(nameOf(cl.stage_id))}</td><td>${esc(cl.race_name)}</td><td>${fmtDate(cl.race_date)}</td><td>${esc(cl.bib)}</td><td>${esc(cl.official_time || "—")}</td><td><span class="tag ${STATUS[cl.status][1]}">${STATUS[cl.status][0]}</span></td></tr>`).join("")}
+    </table></div>` : ""}`;
+}
+
+function verifyFields(){
+  return `<div class="row">
+      <div><label>Dorsal</label><input name="bib" maxlength="20"></div>
+      <div><label>O teu nome na classificação</label><input name="name_on_results" maxlength="120" value="${esc(me.full_name)}"></div>
+    </div>
+    <label>Link da classificação oficial</label><input name="results_url" type="url" placeholder="https://…">`;
+}
+function raceForm(){
+  const today = new Date().toISOString().slice(0,10);
+  return `<form class="inline-form" id="raceform">
+    <div class="kicker">Registar prova</div>
+    <div class="row">
+      <div><label>Modalidade</label><select name="sport">${SPORTS.map(sp => `<option value="${sp.id}">${sp.name}</option>`).join("")}</select></div>
+      <div><label>Data</label><input name="race_date" type="date" required max="${today}"></div>
+    </div>
+    <label>Nome da prova</label><input name="race_name" required maxlength="160">
+    <div class="row">
+      <div><label>Local</label><input name="race_location" maxlength="120" placeholder="Concelho"></div>
+      <div><label>Distância (km)</label><input name="distance_km" type="number" step="any" min="0" required></div>
+    </div>
+    <label>O teu tempo (opcional)</label><input name="finish_time" placeholder="hh:mm:ss">
+    <label class="check"><input type="checkbox" name="verify" id="wantverify"> Quero pedir já a verificação (selo de verificada)</label>
+    <div id="verifyfields" hidden>${verifyFields()}</div>
+    <div class="msg" id="racemsg"></div><div class="spacer"></div>
+    <button class="btn" type="submit">Guardar na estante</button>
+    <button class="btn ghost" type="button" id="cancelrace">Cancelar</button>
+  </form>`;
+}
+function readVerify(fd){
+  const d = { bib:(fd.bib||"").trim(), name_on_results:(fd.name_on_results||"").trim(), results_url:(fd.results_url||"").trim() };
+  if(!d.bib) return [null, "Indica o teu dorsal."];
+  if(d.name_on_results.length < 3) return [null, "Indica o teu nome tal como aparece na classificação."];
+  if(!safeUrl(d.results_url)) return [null, "Cola o link da classificação oficial (tem de começar por https://)."];
+  return [d, null];
+}
+
+function bindMe(){
+  if(!me) return;
+  $$("[data-vis]").forEach(b => b.onclick = async () => {
+    if(b.disabled) return;
+    try{ await store.setVisibility(b.dataset.vis); await refresh(); }catch(e){ showMsg($("#vismsg"), e.message); }
+  });
+  const cp = $("#copylink");
+  if(cp) cp.onclick = async () => {
+    const inp = $("#sharelink");
+    try{ await navigator.clipboard.writeText(inp.value); cp.textContent = "Copiado"; }
+    catch{ inp.select(); cp.textContent = "Seleciona e copia"; }
+  };
+  $("#addrace").onclick = () => {
+    $("#verifybox")?.remove();
+    $("#raceformbox").innerHTML = raceForm();
+    const f = $("#raceform");
+    f.race_name.focus();
+    $("#cancelrace").onclick = () => { $("#raceformbox").innerHTML = ""; };
+    $("#wantverify").onchange = e => { $("#verifyfields").hidden = !e.target.checked; };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(f));
+      const d = { sport:fd.sport, race_name:fd.race_name.trim(), race_date:fd.race_date, race_location:(fd.race_location||"").trim() || null,
+        distance_km:Number(fd.distance_km), finish_time:(fd.finish_time||"").trim() || null, verify_status:"nenhum" };
+      if(d.race_name.length < 3) return showMsg($("#racemsg"), "Indica o nome da prova.");
+      if(!d.race_date) return showMsg($("#racemsg"), "Indica a data da prova.");
+      if(new Date(d.race_date) > new Date()) return showMsg($("#racemsg"), "A data não pode ser no futuro.");
+      if(!(d.distance_km > 0 && d.distance_km < 400)) return showMsg($("#racemsg"), "Indica a distância em km.");
+      if(d.finish_time && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(d.finish_time)) return showMsg($("#racemsg"), "Tempo no formato hh:mm:ss.");
+      if(fd.verify){ const [v, err] = readVerify(fd); if(err) return showMsg($("#racemsg"), err); Object.assign(d, v, { verify_status:"pendente" }); }
+      const btn = f.querySelector("[type=submit]"); btn.disabled = true;
+      try{ await store.addRace(d); await refresh(); }
+      catch(ex){ showMsg($("#racemsg"), ex.message); btn.disabled = false; }
+    };
+  };
+  $$("[data-delrace]").forEach(b => twoStep(b, "Confirmar", async () => { await store.deleteRace(b.dataset.delrace); await refresh(); }));
+  $$("[data-verify]").forEach(b => b.onclick = () => {
+    const it = myShelf.find(i => i.id === b.dataset.verify);
+    $("#raceformbox").innerHTML = `<form class="inline-form" id="verifybox">
+      <div class="kicker">Pedir verificação · ${esc(it.race_name)}</div>
+      <p class="small muted" style="margin:0">Vamos confirmar na classificação oficial o teu nome, o dorsal e a distância.</p>
+      ${verifyFields()}
+      <div class="msg" id="vmsg"></div><div class="spacer"></div>
+      <button class="btn" type="submit">Pedir verificação</button>
+      <button class="btn ghost" type="button" id="cancelv">Cancelar</button></form>`;
+    const f = $("#verifybox");
+    f.scrollIntoView({ behavior:"smooth", block:"center" });
+    $("#cancelv").onclick = () => { $("#raceformbox").innerHTML = ""; };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const [v, err] = readVerify(Object.fromEntries(new FormData(f)));
+      if(err) return showMsg($("#vmsg"), err);
+      try{ await store.requestRaceVerification(it.id, v); await refresh(); }
+      catch(ex){ showMsg($("#vmsg"), ex.message); }
+    };
+  });
+}
+
+async function viewPublic(id){
+  let card = null, items = [];
+  try{ card = await store.getProfileCard(id); if(card) items = dedupeShelf(await store.listShelf(id)); }catch(e){ console.error(e); }
+  if(!card) return `<div class="empty">Esta estante é privada ou não existe.</div>`;
+  const done = completedCircuits(items);
+  const own = me && me.id === id;
+  return `<div class="kicker">Estante</div>
+    <h1>${esc(card.full_name)}</h1>
+    ${own ? `<p class="mono small muted">É assim que os outros veem a tua estante. <a href="#/eu">Voltar à minha estante</a></p>` : ""}
+    ${shelfStats(items)}
+    ${done.length ? `<div class="spacer"></div><div class="kicker">Circuitos completos</div>
+      <div class="grid g2">${done.map(c => `<div class="card" style="display:flex;gap:18px;align-items:center"><div>${medalSVG({ ...c, stages:c.stages }, "gold", 80).replace(/\d+\/\d+/, `${c.stages.length}/${c.stages.length}`)}</div><div><h3>${esc(c.name)}</h3><div class="mono small muted">${esc(sportLabel(c.sport))}</div></div></div>`).join("")}</div>` : ""}
+    <div class="spacer"></div><div class="kicker">Provas</div>
+    ${items.length ? `<div class="shelf">${items.map(i => raceCard(i, false)).join("")}</div>` : `<div class="empty">Ainda sem provas.</div>`}
+    ${!me ? `<div class="spacer"></div><div class="card" style="text-align:center"><h3>Também corres?</h3><p class="muted">Cria a tua estante de medalhas e entra nos circuitos.</p><a class="btn" href="#/entrar?criar">Criar conta →</a></div>` : ""}`;
+}
+
+function viewFriends(){
+  if(!me) { location.hash = "#/entrar"; return ""; }
+  const ex = [
+    { n:"Ana Ribeiro", p:14, k:212, last:"Meia maratona · 1:44:05" },
+    { n:"Miguel Costa", p:9, k:156, last:"Trail de 18 km · 2:05:40" },
+    { n:"Joana Faria", p:22, k:301, last:"Triatlo sprint · 1:21:12" }
+  ];
+  const ini = n => n.split(" ").map(w => w[0]).join("").slice(0,2);
+  return `<div class="kicker">Amigos</div>
+    <h1>Os teus <em>amigos</em></h1>
+    <div class="preview">Em breve. Isto é uma pré-visualização: os botões ainda não funcionam e as pessoas abaixo são exemplos inventados.</div>
+    <div class="card">
+      <label style="margin-top:0">Procurar atletas</label>
+      <div class="sharebox"><input placeholder="Nome ou email de um amigo" disabled><button class="btn sm" disabled>Procurar</button></div>
+      <p class="small muted" style="margin:8px 0 0">Só aparecem atletas com a estante visível para amigos ou pública.</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="kicker">Segues (exemplo)</div>
+    <div class="grid g2">${ex.map(f => `<div class="card friend">
+      <div class="avatar">${esc(ini(f.n))}</div>
+      <div style="flex:1"><div style="font-size:17px">${esc(f.n)}</div><div class="mono small muted">${f.p} provas · ${f.k} km</div></div>
+      <button class="btn ghost sm" disabled>Ver estante</button></div>`).join("")}</div>
+    <div class="spacer"></div>
+    <div class="kicker">Novidades (exemplo)</div>
+    <div class="card" style="padding:6px 20px">${ex.map(f => `<div class="stage" style="grid-template-columns:44px 1fr auto">
+      <div class="avatar">${esc(ini(f.n))}</div>
+      <div><div>${esc(f.n)} registou uma prova</div><div class="meta">${esc(f.last)}</div></div>
+      <div class="act"><button class="btn ghost sm" disabled>Parabéns</button></div></div>`).join("")}</div>`;
+}
+
+let adminTab = "pendente";
+async function viewAdmin(){
+  if(!me?.is_admin) return `<div class="empty">Esta página é só para administradores.</div>`;
+  const tabs = [["pendente","Pendentes"],["estante","Estante"],["aprovado","Aprovados"],["rejeitado","Rejeitados"],["reportes","Reportes"],["interesse","Medalhas físicas"]];
+  let body = "";
+  try{
+    if(["pendente","aprovado","rejeitado"].includes(adminTab)){
+      const rows = await store.listClaimsForReview(adminTab);
+      body = rows.length ? rows.map(r => adminClaimCard(r, "claim")).join("") : `<div class="empty">Nada aqui.</div>`;
+    } else if(adminTab === "estante"){
+      const rows = await store.listRacesForReview("pendente");
+      body = `<p class="small muted">Provas da estante que os atletas pediram para verificar (não contam para circuitos).</p>` +
+        (rows.length ? rows.map(r => adminClaimCard(r, "race")).join("") : `<div class="empty">Nada para verificar.</div>`);
+    } else if(adminTab === "reportes"){
+      const rows = await store.listReports();
+      body = rows.length ? `<div class="card" style="padding:8px 16px"><table><tr><th>Data</th><th>Quem</th><th>Circuito</th><th>Mensagem</th></tr>
+        ${rows.map(r => `<tr><td class="mono small">${fmtDate(r.created_at.slice(0,10))}</td><td>${esc(r.profile?.full_name)}<br><span class="small muted">${esc(r.profile?.email)}</span></td><td>${esc(r.circuit_id || "—")}</td><td>${esc(r.message)}</td></tr>`).join("")}</table></div>` : `<div class="empty">Sem reportes.</div>`;
+    } else {
+      const rows = await store.listAllInterests();
+      const byC = {}; rows.forEach(r => byC[r.circuit_id] = (byC[r.circuit_id]||0) + 1);
+      body = rows.length ? `<p class="mono small muted">${Object.entries(byC).map(([k,v]) => `${esc(k)}: ${v}`).join(" · ")}</p>
+        <div class="card" style="padding:8px 16px"><table><tr><th>Data</th><th>Atleta</th><th>Email</th><th>Circuito</th></tr>
+        ${rows.map(r => `<tr><td class="mono small">${fmtDate(r.created_at.slice(0,10))}</td><td>${esc(r.profile?.full_name)}</td><td>${esc(r.profile?.email)}</td><td>${esc(r.circuit_id)}</td></tr>`).join("")}</table></div>` : `<div class="empty">Ainda ninguém pediu a medalha física.</div>`;
+    }
+  }catch(e){ body = `<div class="msg show err">${esc(e.message)}</div>`; }
+  return `<div class="kicker">Administração</div><h1>Validação</h1>
+    <p class="muted">Abre o link da classificação, confirma o nome, o dorsal e a distância, e copia o tempo, a posição e o escalão.</p>
+    <div class="tabs">${tabs.map(([k,t]) => `<button data-tab="${k}" class="${adminTab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    ${body}`;
+}
+
+function adminClaimCard(cl, kind="claim"){
+  let stage = null, circ = null;
+  for(const c of circuits){ const s = c.stages.find(x => x.id === cl.stage_id); if(s){ stage = s; circ = c; } }
+  const nameOk = norm(cl.name_on_results) === norm(cl.profile?.full_name);
+  const dOk = stage ? distOk(stage, cl.distance_km) : true;
+  const url = safeUrl(cl.results_url);
+  const pending = cl.status === "pendente";
+  return `<div class="card" style="margin-bottom:14px" data-claimcard="${esc(cl.id)}">
+    <div>${kind === "race" ? `<span class="tag">Estante</span><span class="tag">${esc(sportLabel(cl.sport))}</span>` : `<span class="tag">${esc(circ?.name || cl.circuit_id)}</span><span class="tag">${esc(stage?.label || "")}</span>`}<span class="tag ${STATUS[cl.status][1]}">${STATUS[cl.status][0]}</span></div>
+    <dl class="cmp">
+      <dt>Conta</dt><dd>${esc(cl.profile?.full_name)} <span class="small muted">${esc(cl.profile?.email)}</span></dd>
+      <dt>Nome na classif.</dt><dd class="${nameOk ? "" : "mismatch"}">${esc(cl.name_on_results)}${nameOk ? "" : " ← diferente da conta"}</dd>
+      <dt>Prova</dt><dd>${esc(cl.race_name)}${cl.race_location ? `, ${esc(cl.race_location)}` : ""} · ${fmtDate(cl.race_date)}</dd>
+      <dt>Distância</dt><dd class="${dOk ? "" : "mismatch"}">${km(cl.distance_km)}${stage ? ` (${esc(stage.rule)})` : ""}</dd>
+      <dt>Dorsal</dt><dd class="mono">${esc(cl.bib)}</dd>
+      <dt>Classificação</dt><dd>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">${esc(url.length > 70 ? url.slice(0,70) + "…" : url)}</a>` : "—"}</dd>
+      ${cl.finish_time ? `<dt>Tempo indicado</dt><dd class="mono">${esc(cl.finish_time)}</dd>` : ""}
+      ${cl.note ? `<dt>Notas</dt><dd>${esc(cl.note)}</dd>` : ""}
+      ${!pending ? `<dt>Resultado</dt><dd>${esc(cl.official_time || "—")} · ${esc(cl.position || "—")}.º · ${esc(cl.category || "—")}${cl.admin_note ? ` · <em>${esc(cl.admin_note)}</em>` : ""}</dd>` : ""}
+    </dl>
+    ${pending ? `<form data-review="${esc(cl.id)}" data-kind="${kind}">
+      <div class="row">
+        <div><label>Tempo oficial</label><input name="official_time" placeholder="00:45:12"></div>
+        <div><label>Posição geral</label><input name="position" type="number" min="1"></div>
+      </div>
+      <div class="row">
+        <div><label>Escalão</label><input name="category" placeholder="M35"></div>
+        <div><label>Nota (obrigatória se rejeitar)</label><input name="admin_note" maxlength="300"></div>
+      </div>
+      <div class="msg"></div><div class="spacer"></div>
+      <button class="btn" type="submit" value="aprovado">Aprovar</button>
+      <button class="btn bad" type="submit" value="rejeitado">Rejeitar</button>
+    </form>` : ""}
+  </div>`;
+}
+
+function bindAdmin(){
+  $$("[data-tab]").forEach(b => b.onclick = () => { adminTab = b.dataset.tab; render(); });
+  $$("form[data-review]").forEach(f => f.onsubmit = async e => {
+    e.preventDefault();
+    const status = e.submitter?.value || "aprovado";
+    const fd = Object.fromEntries(new FormData(f));
+    const msg = f.querySelector(".msg");
+    if(status === "aprovado" && !fd.official_time.trim()) return showMsg(msg, "Para aprovar, copia o tempo oficial da classificação.");
+    if(fd.official_time.trim() && !/^\d{1,2}:\d{2}(:\d{2})?$/.test(fd.official_time.trim())) return showMsg(msg, "Tempo no formato hh:mm:ss.");
+    if(status === "rejeitado" && !fd.admin_note.trim()) return showMsg(msg, "Escreve o motivo da rejeição (o atleta vai vê-lo).");
+    $$("button", f).forEach(b => b.disabled = true);
+    try{
+      await store[f.dataset.kind === "race" ? "reviewRace" : "reviewClaim"](f.dataset.review, {
+        status, official_time:fd.official_time.trim() || null, position:fd.position ? Number(fd.position) : null,
+        category:fd.category.trim() || null, admin_note:fd.admin_note.trim() || null
+      });
+      render();
+    }catch(ex){ showMsg(msg, ex.message); $$("button", f).forEach(b => b.disabled = false); }
+  });
+}
+
+function viewAuth(){
+  if(me){ location.hash = "#/eu"; return ""; }
+  const create = location.hash.includes("criar");
+  return `<div style="max-width:460px;margin:0 auto">
+    <div class="tabs"><button data-auth="in" class="${create ? "" : "on"}">Entrar</button><button data-auth="up" class="${create ? "on" : ""}">Criar conta</button></div>
+    <div class="card">
+    ${create ? `<h2>Criar conta</h2>
+      <form id="upform">
+        <label>Nome completo</label><input name="full_name" required minlength="3" maxlength="120" autocomplete="name" placeholder="Como aparece nas classificações">
+        <label>Email</label><input name="email" type="email" required autocomplete="email">
+        <label>Palavra-passe</label><input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+        <label class="check"><input type="checkbox" name="consent" required> Aceito que a Etapa. guarde o meu nome, email e os resultados que eu indicar, para validar as etapas e enviar a medalha. Posso pedir para apagar a conta a qualquer momento.</label>
+        <div class="msg" id="authmsg"></div><div class="spacer"></div>
+        <button class="btn" type="submit">Criar conta</button>
+      </form>
+      <p class="small muted">O nome tem de ser o mesmo que aparece nas classificações oficiais, senão não conseguimos validar as etapas.</p>`
+    : `<h2>Entrar</h2>
+      <form id="inform">
+        <label>Email</label><input name="email" type="email" required autocomplete="email">
+        <label>Palavra-passe</label><input name="password" type="password" required autocomplete="current-password">
+        <div class="msg" id="authmsg"></div><div class="spacer"></div>
+        <button class="btn" type="submit">Entrar</button>
+      </form>`}
+    </div></div>`;
+}
+
+function bindAuth(){
+  $$("[data-auth]").forEach(b => b.onclick = () => { location.hash = b.dataset.auth === "up" ? "#/entrar?criar" : "#/entrar"; });
+  const up = $("#upform"), inf = $("#inform");
+  if(up) up.onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(up));
+    if(fd.full_name.trim().split(/\s+/).length < 2) return showMsg($("#authmsg"), "Escreve o nome e o apelido, como nas classificações.");
+    if(fd.password.length < 8) return showMsg($("#authmsg"), "A palavra-passe tem de ter pelo menos 8 caracteres.");
+    const btn = up.querySelector("button"); btn.disabled = true;
+    try{
+      const r = await store.signUp(fd.email, fd.password, fd.full_name);
+      if(r.needsConfirm){ showMsg($("#authmsg"), "Conta criada. Enviámos-te um email: carrega no link para confirmar e depois entra.", "ok"); }
+      else { await refresh("#/"); }
+    }catch(ex){ showMsg($("#authmsg"), ex.message); btn.disabled = false; }
+  };
+  if(inf) inf.onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(inf));
+    const btn = inf.querySelector("button"); btn.disabled = true;
+    try{ await store.signIn(fd.email, fd.password); await refresh("#/"); }
+    catch(ex){ showMsg($("#authmsg"), ex.message); btn.disabled = false; }
+  };
+}
+
+/* ================================================================ router */
+let rendering = 0;
+async function render(){
+  const my = ++rendering;
+  const h = location.hash || "#/";
+  renderNav();
+  const app = $("#app");
+  let m;
+  if((m = h.match(/^#\/c\/([\w-]+)/))){ app.innerHTML = viewCircuit(m[1]); bindCircuit(m[1]); }
+  else if((m = h.match(/^#\/m\/([\w-]+)/))){ app.innerHTML = viewSport(m[1]); }
+  else if(h.startsWith("#/eu")){ app.innerHTML = viewMe(); bindMe(); }
+  else if(h.startsWith("#/amigos")){ app.innerHTML = viewFriends(); }
+  else if((m = h.match(/^#\/p\/([\w-]+)/))){ app.innerHTML = `<p class="muted mono">A carregar…</p>`; const html = await viewPublic(m[1]); if(my !== rendering) return; app.innerHTML = html; }
+  else if(h.startsWith("#/admin")){ const html = await viewAdmin(); if(my !== rendering) return; app.innerHTML = html; bindAdmin(); }
+  else if(h.startsWith("#/entrar")){ app.innerHTML = viewAuth(); bindAuth(); }
+  else { app.innerHTML = viewHome(); }
+}
+async function refresh(goto){
+  await loadAll();
+  if(goto && location.hash !== goto){ location.hash = goto; return; } // hashchange chama render
+  await render();
+}
+
+async function init(){
+  const live = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY;
+  try{ store = live ? await supabaseStore() : localStore(); }
+  catch(e){ $("#app").innerHTML = `<div class="msg show err">Não foi possível ligar ao servidor: ${esc(e.message)}</div>`; return; }
+  if(store.mode === "demo"){
+    const b = $("#demo-banner"); b.hidden = false;
+    b.innerHTML = `Modo demonstração: as contas e os dados ficam só neste navegador. A primeira conta criada é administradora. <button class="btn ghost sm" id="resetdemo">Apagar dados de demo</button>`;
+    twoStep($("#resetdemo"), "Carrega outra vez para apagar tudo", async () => store.reset());
+  }
+  store.onAuthChange(() => refresh());
+  window.addEventListener("hashchange", () => { window.scrollTo(0,0); refresh(); });
+  await refresh();
+}
+init();
+</script>
+</body>
+</html>
