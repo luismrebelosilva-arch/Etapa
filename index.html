@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Etapa.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0c0c0b;--panel:#141412;--panel2:#1a1a17;--line:#2b2a26;--ink:#f2efe7;--muted:#9b978c;
   --gold:#d9b45e;--ok:#86b97f;--warn:#dba845;--bad:#d26f5f;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --mono:"Courier Prime","Courier New",ui-monospace,Menlo,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:"Inter Tight","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -20,18 +22,18 @@ a{color:inherit}
 #demo-banner{background:#2a2312;border-bottom:1px solid #4a3c18;color:#f1d58e;font-family:var(--mono);font-size:13px;padding:8px 20px;text-align:center}
 #demo-banner button{margin-left:8px}
 header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0;border-bottom:1px solid var(--line)}
-.logo{font-family:var(--serif);font-style:italic;font-size:30px;text-decoration:none;letter-spacing:-.5px}
+.logo{font-family:var(--serif);font-weight:700;font-size:26px;text-decoration:none;letter-spacing:-.04em}
 .logo span{color:var(--gold)}
 nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 nav a{font-family:var(--mono);font-size:13px;text-decoration:none;padding:6px 12px;border-radius:999px;color:var(--muted);border:1px solid transparent}
 nav a:hover,nav a.on{color:var(--ink);border-color:var(--line)}
 main{padding:34px 0 60px}
-h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.15;margin:0 0 12px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 12px}
 h1{font-size:clamp(34px,6vw,56px);letter-spacing:-1px}
-h1 em,h2 em{color:var(--gold)}
+h1 em,h2 em{color:var(--gold);font-style:normal}
 h2{font-size:30px}
 h3{font-size:22px}
-.kicker{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:10px}
+.kicker{font-family:var(--mono);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
 .lead{color:#cfcbc0;font-size:18px;max-width:640px}
 .muted{color:var(--muted)}
 .mono{font-family:var(--mono)}
@@ -50,15 +52,16 @@ h3{font-size:22px}
 .sport{display:flex;flex-direction:column;min-height:260px}
 .sport svg{display:block;height:56px;width:auto;margin-bottom:18px}
 .sport .count{margin-top:auto}
-.sport h2{font-size:38px;font-style:italic;margin-bottom:6px}
+.sport h2{font-size:38px;margin-bottom:6px}
 .sport .count{font-family:var(--mono);font-size:13px;color:var(--muted)}
 .sport.off{opacity:.55}
+.hero-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;justify-items:center;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 -10px 0 #1d1c19}
 .stats{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 6px}
-.stats b{display:block;font-family:var(--serif);font-size:34px;font-weight:400;line-height:1}
+.stats b{display:block;font-family:var(--serif);font-size:34px;font-weight:600;line-height:1}
 .stats span{font-family:var(--mono);font-size:12px;color:var(--muted)}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .rm{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.rm .nm{font-family:var(--serif);font-size:16px;line-height:1.2;margin-top:6px}
+.rm .nm{font-family:var(--serif);font-weight:600;font-size:15px;line-height:1.2;margin-top:6px}
 .rm .mt{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .rm .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .pills{display:flex;gap:6px;flex-wrap:wrap}
@@ -67,7 +70,7 @@ h3{font-size:22px}
 .pills button[disabled]{opacity:.45;cursor:not-allowed}
 .preview{border:1px dashed #5a4718;border-radius:14px;padding:14px 16px;color:#ecd28c;font-family:var(--mono);font-size:13px;margin-bottom:20px}
 .friend{display:flex;align-items:center;gap:14px}
-.avatar{width:44px;height:44px;border-radius:50%;background:#2a2a27;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:18px;flex:none}
+.avatar{width:44px;height:44px;border-radius:50%;background:#2a2a27;display:grid;place-items:center;font-family:var(--serif);font-size:18px;flex:none}
 .sharebox{display:flex;gap:8px;margin-top:10px}
 .sharebox input{font-family:var(--mono);font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
@@ -85,14 +88,14 @@ h3{font-size:22px}
 .arrow{color:var(--muted);font-family:var(--mono);align-self:center}
 .bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:var(--gold)}
-.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;align-items:center;margin-bottom:46px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:30px;align-items:center;margin-bottom:46px}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.hero .medal-box{order:-1}}
 .medal-box{display:flex;justify-content:center}
 .circuit-head{display:grid;grid-template-columns:1fr 220px;gap:28px;align-items:start;margin-bottom:26px}
 @media(max-width:720px){.circuit-head{grid-template-columns:1fr}}
 .stage{display:grid;grid-template-columns:54px 1fr auto;gap:16px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
 .stage:last-child{border-bottom:1px solid var(--line)}
-.stage .num{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--muted);text-align:center}
+.stage .num{font-family:var(--serif);font-weight:600;font-size:30px;color:var(--muted);text-align:center}
 .stage.done .num{color:var(--gold)}
 .stage .meta{font-family:var(--mono);font-size:13px;color:var(--muted)}
 @media(max-width:600px){.stage{grid-template-columns:40px 1fr}.stage .act{grid-column:2}}
@@ -132,7 +135,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;font-family:var(--mo
     <nav id="nav"></nav>
   </header>
   <main id="app"><p class="muted mono">A carregar…</p></main>
-  <footer>Etapa. — circuitos de provas oficiais. Versão de teste. Só contam provas oficiais com classificação pública.</footer>
+  <footer>Etapa. — estante de medalhas e circuitos de provas oficiais. Versão de teste. Só contam provas oficiais com classificação pública.</footer>
 </div>
 
 <script type="module">
@@ -445,9 +448,9 @@ function medalSVG(c, state, size=200){
     <circle cx="100" cy="150" r="88" fill="${face}" stroke="${rim}" stroke-width="3"/>
     <circle cx="100" cy="150" r="${r}" fill="none" stroke="${gold ? "#b48a33" : "#38372f"}" stroke-width="1.5" stroke-dasharray="2 5"/>
     ${!gold && frac > 0 ? `<circle cx="100" cy="150" r="${r}" fill="none" stroke="#d9b45e" stroke-width="3" stroke-dasharray="${circ*frac} ${circ}" transform="rotate(-90 100 150)" stroke-linecap="round"/>` : ""}
-    <text x="100" y="146" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="40" fill="${ink}">E.</text>
-    <text x="100" y="176" text-anchor="middle" font-family="Courier New,monospace" font-size="11" letter-spacing="1" fill="${ink}">${label.toUpperCase().slice(0,22)}</text>
-    <text x="100" y="196" text-anchor="middle" font-family="Courier New,monospace" font-size="10" fill="${ink}">${p.done}/${p.total}</text>
+    <text x="100" y="146" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-weight="700" font-size="40" fill="${ink}">E.</text>
+    <text x="100" y="176" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" letter-spacing="1" fill="${ink}">${label.toUpperCase().slice(0,22)}</text>
+    <text x="100" y="196" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" fill="${ink}">${p.done}/${p.total}</text>
   </svg>`;
 }
 
@@ -478,18 +481,28 @@ function circuitCard(c){
   </a>`;
 }
 
+const HERO_SAMPLE = [
+  { race_name:"Corrida da Cidade", sport:"estrada", distance_km:10, race_date:"2026-03-08", verified:true, verify_status:"aprovado" },
+  { race_name:"Meia Maratona da Ribeira", sport:"estrada", distance_km:21.1, race_date:"2026-05-17", verified:true, verify_status:"aprovado" },
+  { race_name:"Trail da Serra", sport:"trail", distance_km:18, race_date:"2026-06-21", verified:true, verify_status:"aprovado" },
+  { race_name:"Triatlo do Lago", sport:"triatlo", distance_km:25.75, race_date:"2026-07-12", verified:false, verify_status:"nenhum" }
+];
 function viewHome(){
   return `<section class="hero">
       <div>
-        <div class="kicker">Circuitos de provas oficiais</div>
-        <h1>Cada prova é uma <em>etapa</em>.<br>Completa o circuito.</h1>
-        <p class="lead">Guarda na tua estante todas as provas oficiais que corres. Completa circuitos para ganhar medalhas especiais, em digital ou em casa.</p>
+        <div class="kicker">Estante de medalhas</div>
+        <h1>Todas as tuas provas.<br><em>Numa só estante.</em></h1>
+        <p class="lead">Cada prova oficial que corres vira uma medalha na tua estante: estrada, trail ou triatlo. Junta-as num só sítio e mostra-as aos amigos.</p>
         <div class="spacer"></div>
-        ${me ? `<a class="btn" href="#/eu">A minha estante →</a>` : `<a class="btn" href="#/entrar?criar">Criar conta →</a> <a class="btn ghost" href="#/entrar">Já tenho conta</a>`}
+        ${me ? `<a class="btn" href="#/eu">Abrir a minha estante →</a>` : `<a class="btn" href="#/entrar?criar">Criar a minha estante →</a> <a class="btn ghost" href="#/entrar">Já tenho conta</a>`}
       </div>
-      <div class="medal-box">${medalSVG(null, "locked", 190)}</div>
+      <div>
+        <div class="hero-shelf">${HERO_SAMPLE.map(i => `<div>${raceMedalSVG(i, 120)}</div>`).join("")}</div>
+        <p class="small muted" style="text-align:center;margin:10px 0 0">Exemplo de estante</p>
+      </div>
     </section>
-    <div class="kicker">Escolhe a modalidade</div>
+    <div class="kicker">Circuitos</div>
+    <p class="muted" style="margin:-4px 0 16px">Desafios com várias provas. Completa um circuito e ganha uma medalha especial.</p>
     <div class="grid g3">${SPORTS.map(sp => {
       const list = circuits.filter(c => c.sport === sp.id);
       const mine = list.filter(c => isEnrolled(c.id)).length;
@@ -683,9 +696,9 @@ function raceMedalSVG(it, size=96){
     </defs>
     <circle cx="50" cy="50" r="47" fill="${face}" stroke="${rim}" stroke-width="2" ${v ? "" : `stroke-dasharray="3 4"`}/>
     <circle cx="50" cy="50" r="33" fill="none" stroke="${v ? "#9a978f" : "#34332e"}" stroke-width="1"/>
-    <text font-family="Courier New,monospace" font-size="${fs}" font-weight="700" letter-spacing=".4" fill="${ink}"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(name)}</textPath></text>
-    <text x="50" y="55" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="${dl.length > 6 ? 13 : 17}" fill="${ink}">${esc(dl)}</text>
-    <text x="50" y="69" text-anchor="middle" font-family="Courier New,monospace" font-size="8" fill="${ink}">${esc(year)}</text>
+    <text font-family="Inter,Arial,sans-serif" font-size="${fs}" font-weight="700" letter-spacing=".4" fill="${ink}"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(name)}</textPath></text>
+    <text x="50" y="55" text-anchor="middle" font-family="Inter Tight,Inter,Arial,sans-serif" font-weight="700" font-size="${dl.length > 6 ? 13 : 17}" fill="${ink}">${esc(dl)}</text>
+    <text x="50" y="69" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8" fill="${ink}">${esc(year)}</text>
     ${pend ? `<circle cx="86" cy="14" r="7" fill="#dba845"/>` : ""}
     ${v ? `<circle cx="86" cy="14" r="8" fill="#86b97f"/><path d="M82 14 l3 3 l5 -6" stroke="#10200d" stroke-width="2" fill="none"/>` : ""}
   </svg>`;
