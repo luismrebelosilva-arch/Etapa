@@ -71,6 +71,18 @@ h3{font-size:22px}
 .preview{border:1px dashed #5a4718;border-radius:14px;padding:14px 16px;color:#ecd28c;font-family:var(--mono);font-size:13px;margin-bottom:20px}
 .friend{display:flex;align-items:center;gap:14px}
 .avatar{width:44px;height:44px;border-radius:50%;background:#2a2a27;display:grid;place-items:center;font-family:var(--serif);font-size:18px;flex:none}
+.hive{position:relative;isolation:isolate;height:min(68vh,600px);min-height:380px;border-radius:22px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 50% 45%,#22211d 0%,#141412 55%,#0b0b0a 100%);border:1px solid var(--line);outline:none}
+.hive:active{cursor:grabbing}
+.hive:focus-visible{border-color:var(--gold)}
+.hx{position:absolute;left:0;top:0;padding:0;margin:0;border:0;background:none;border-radius:50%;cursor:pointer;will-change:transform,opacity;transform-origin:center center}
+.hx svg{display:block;pointer-events:none;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.hx:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;z-index:1000;animation:fadein .15s ease}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;width:min(520px,100%);max-height:92vh;overflow:auto;padding:18px 22px 26px;animation:up .22s ease}
+@media(min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px}}
+@keyframes fadein{from{opacity:0}}@keyframes up{from{transform:translateY(30px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet-bg,.sheet{animation:none}}
 .sharebox{display:flex;gap:8px;margin-top:10px}
 .sharebox input{font-family:var(--mono);font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
@@ -318,6 +330,7 @@ function localStore(){
       if(d.verify_status === "pendente") bibFree(d);
       s.races.push({ ...d, id:uid(), user_id:u.id, created_at:new Date().toISOString() }); save();
     },
+    async listMyRaces(){ const u = me(); return u ? s.races.filter(r => r.user_id === u.id) : []; },
     async deleteRace(id){ const u = need(); s.races = s.races.filter(r => !(r.id === id && r.user_id === u.id)); save(); },
     async requestRaceVerification(id, d){
       const u = need();
@@ -398,6 +411,7 @@ async function supabaseStore(){
     async getProfileCard(id){ const rows = chk(await sb.from("profile_cards").select("*").eq("id", id)); return rows[0] || null; },
     async listShelf(userId){ return chk(await sb.from("shelf").select("*").eq("user_id", userId)); },
     async addRace(d){ const u = await need(); chk(await sb.from("races").insert({ ...d, user_id:u.id })); },
+    async listMyRaces(){ const u = await user(); if(!u) return []; return chk(await sb.from("races").select("*").eq("user_id", u.id)); },
     async deleteRace(id){ chk(await sb.from("races").delete().eq("id", id)); },
     async requestRaceVerification(id, d){ chk(await sb.rpc("request_race_verification", { p_id:id, p_bib:d.bib, p_name:d.name_on_results, p_url:d.results_url })); },
     async listRacesForReview(status){
@@ -412,14 +426,15 @@ async function supabaseStore(){
 }
 
 /* ================================================================ estado */
-let store, me = null, circuits = [], enrollments = [], myClaims = [], interests = [], myShelf = [];
+let store, me = null, circuits = [], enrollments = [], myClaims = [], interests = [], myShelf = [], myRaces = [];
 
 async function loadAll(){
   me = await store.getProfile().catch(() => null);
   circuits = await store.listCircuits().catch(e => { console.error(e); return []; });
   if(me){
     [enrollments, myClaims, interests, myShelf] = await Promise.all([store.listEnrollments(), store.listMyClaims(), store.listInterests(), store.listShelf(me.id).catch(e => { console.error(e); return []; })]);
-  } else { enrollments = []; myClaims = []; interests = []; myShelf = []; }
+    myRaces = await store.listMyRaces().catch(() => []);
+  } else { enrollments = []; myClaims = []; interests = []; myShelf = []; myRaces = []; }
 }
 const isEnrolled = cid => enrollments.some(e => e.circuit_id === cid);
 const claimFor = stageId => myClaims.find(c => c.stage_id === stageId && c.status !== "rejeitado") || myClaims.find(c => c.stage_id === stageId);
@@ -751,6 +766,8 @@ function raceCard(it, owner){
   </div>`;
 }
 
+let shelfMode = "estante";
+
 function viewMe(){
   if(!me) { location.hash = "#/entrar"; return ""; }
   const items = dedupeShelf(myShelf);
@@ -759,10 +776,27 @@ function viewMe(){
   const link = location.href.split("#")[0] + "#/p/" + me.id;
   const nameOf = id => { for(const c of circuits){ const st = c.stages.find(x => x.id === id); if(st) return `${c.name} · ${st.label}`; } return id; };
   return `<div class="kicker">A minha estante</div>
-    <h1>${esc(me.full_name)}</h1>
-    <p class="mono small muted">${esc(me.email)}${me.is_admin ? " · administrador" : ""}</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div><h1 style="margin-bottom:4px">${esc(me.full_name)}</h1>
+      <p class="small muted" style="margin:0">${esc(me.email)}${me.is_admin ? " · administrador" : ""}</p></div>
+      <button class="btn" id="addrace">+ Registar prova</button>
+    </div>
     ${shelfStats(items)}
-    <div class="spacer"></div>
+    <div id="raceformbox"></div>
+    ${items.length ? `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 12px">
+        <div class="pills" role="tablist">
+          <button data-mode="estante" class="${shelfMode === "estante" ? "on" : ""}">Estante</button>
+          <button data-mode="lista" class="${shelfMode === "lista" ? "on" : ""}">Lista</button>
+        </div>
+        ${shelfMode === "estante" ? `<button class="btn ghost sm" id="hivecenter">Centrar</button>` : ""}
+      </div>
+      ${shelfMode === "estante"
+        ? `<div class="hive" id="hive" tabindex="0" aria-label="Estante de medalhas. Arrasta para explorar."></div>
+           <p class="small muted" style="text-align:center;margin:10px 0 0">Arrasta em qualquer direção · toca numa medalha para ver os detalhes</p>`
+        : `<div class="shelf">${items.map(i => raceCard(i, true)).join("")}</div>`}`
+      : `<div class="empty" style="margin-top:18px">A tua estante está vazia. Regista a tua primeira prova e ela aparece aqui como medalha.</div>`}
+    <div class="spacer"></div><div class="spacer"></div>
     <div class="card">
       <div class="kicker">Quem vê a tua estante</div>
       <div class="pills">
@@ -771,7 +805,7 @@ function viewMe(){
         <button data-vis="publico" class="${vis === "publico" ? "on" : ""}">Pública, com link</button>
       </div>
       ${vis === "publico" ? `<div class="sharebox"><input id="sharelink" readonly value="${esc(link)}"><button class="btn sm" id="copylink">Copiar</button></div>
-        <p class="small muted" style="margin:8px 0 0">Quem tiver o link vê o teu nome, as tuas provas e os tempos. Nunca mostramos o dorsal, o email nem os links das classificações.${store.mode === "demo" ? " Na demonstração, o link só funciona neste navegador." : ""}</p>`
+        <p class="small muted" style="margin:8px 0 0">Quem tiver o link vê uma versão simples da tua estante: o nome, as provas e os tempos. A parede de medalhas, o dorsal, o email e os links das classificações são só para ti.${store.mode === "demo" ? " Na demonstração, o link só funciona neste navegador." : ""}</p>`
         : `<p class="small muted" style="margin:8px 0 0">Neste momento só tu vês a tua estante.</p>`}
       <div class="msg" id="vismsg"></div>
     </div>
@@ -779,23 +813,180 @@ function viewMe(){
     <div class="kicker">Medalhas de circuito</div>
     ${mine.length ? `<div class="grid g2">${mine.map(c => { const p = progress(c); return `<a class="card link" href="#/c/${esc(c.id)}" style="display:flex;gap:18px;align-items:center">
         <div>${medalSVG(c, p.complete ? "gold" : "progress", 90)}</div>
-        <div><h3>${esc(c.name)}</h3><div class="mono small muted">${p.complete ? "Completo" : `${p.done} de ${p.total} etapas`}</div></div></a>`; }).join("")}</div>`
+        <div><h3>${esc(c.name)}</h3><div class="small muted">${p.complete ? "Completo" : `${p.done} de ${p.total} etapas`}</div></div></a>`; }).join("")}</div>`
       : `<div class="empty">Ainda não entraste em nenhum circuito. <a href="#/">Ver circuitos →</a></div>`}
-    <div class="spacer"></div><div class="spacer"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-      <div class="kicker" style="margin:0">Provas</div>
-      <button class="btn sm" id="addrace">+ Registar prova</button>
-    </div>
-    <p class="small muted">Regista qualquer prova oficial que tenhas feito, esteja ou não num circuito. Fica logo na estante; se quiseres o selo de verificada, pede a verificação.</p>
-    <div id="raceformbox"></div>
-    ${items.length ? `<div class="shelf">${items.map(i => raceCard(i, true)).join("")}</div>`
-      : `<div class="empty">A tua estante está vazia. Regista a tua primeira prova.</div>`}
     ${myClaims.length ? `<div class="spacer"></div><div class="spacer"></div>
     <div class="kicker">Os meus pedidos de circuito</div>
     <div class="card" style="padding:8px 16px;overflow-x:auto"><table>
       <tr><th>Etapa</th><th>Prova</th><th>Data</th><th>Dorsal</th><th>Tempo</th><th>Estado</th></tr>
       ${myClaims.map(cl => `<tr><td>${esc(nameOf(cl.stage_id))}</td><td>${esc(cl.race_name)}</td><td>${fmtDate(cl.race_date)}</td><td>${esc(cl.bib)}</td><td>${esc(cl.official_time || "—")}</td><td><span class="tag ${STATUS[cl.status][1]}">${STATUS[cl.status][0]}</span></td></tr>`).join("")}
     </table></div>` : ""}`;
+}
+
+/* ---------- parede de medalhas (favo de mel, estilo Apple Watch) ---------- */
+function hexSpiral(n){
+  const dirs = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+  const out = [[0,0]];
+  for(let k = 1; out.length < n; k++){
+    let q = -k, r = k;               // começa em dirs[4] * k
+    for(let i = 0; i < 6 && out.length < n; i++)
+      for(let j = 0; j < k && out.length < n; j++){ out.push([q, r]); q += dirs[i][0]; r += dirs[i][1]; }
+  }
+  return out.slice(0, n);
+}
+
+function mountHive(el, items, onOpen){
+  const D = el.clientWidth < 520 ? 92 : 116;          // diâmetro da medalha
+  const SP = D * 1.1;                                   // distância entre centros
+  const pos = hexSpiral(items.length).map(([q, r]) => ({ x: SP * (q + r / 2), y: SP * Math.sqrt(3) / 2 * r }));
+  el.innerHTML = items.map((it, i) => `<button class="hx" data-i="${i}" aria-label="${esc(it.race_name)}, ${fmtDate(it.race_date)}">${raceMedalSVG(it, D)}</button>`).join("");
+  const nodes = $$(".hx", el);
+  const maxR = Math.max(D, ...pos.map(p => Math.hypot(p.x, p.y)));
+  let ox = 0, oy = 0, vx = 0, vy = 0, raf = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function draw(){
+    const W = el.clientWidth, H = el.clientHeight, cx = W / 2, cy = H / 2;
+    for(let i = 0; i < nodes.length; i++){
+      let x = pos[i].x + ox, y = pos[i].y + oy;
+      const e = Math.hypot(x / (W / 2), y / (H / 2));   // distância "elíptica" ao centro (0 = centro, 1 = borda)
+      let s = 1, op = 1;
+      if(e > 0.5){
+        const t = Math.min(1, (e - 0.5) / 0.65);
+        s = 1 - 0.72 * t;                               // encolhe para a borda
+        const f = 1 - 0.28 * t;                         // e aproxima-se do centro
+        x *= f; y *= f;
+        op = t > 0.92 ? Math.max(0, 1 - (t - 0.92) / 0.08) : 1;
+      }
+      const n = nodes[i];
+      n.style.transform = `translate3d(${cx + x - D / 2}px,${cy + y - D / 2}px,0) scale(${s.toFixed(3)})`;
+      n.style.opacity = op.toFixed(2);
+      n.style.zIndex = String(Math.round(s * 100));
+      n.style.pointerEvents = s < 0.45 ? "none" : "";
+      n.tabIndex = s < 0.45 ? -1 : 0;
+    }
+  }
+  function clamp(){
+    const d = Math.hypot(ox, oy);
+    if(d > maxR){ ox *= maxR / d; oy *= maxR / d; vx = vy = 0; }
+  }
+  function glide(){
+    vx *= 0.93; vy *= 0.93; ox += vx; oy += vy; clamp(); draw();
+    raf = (Math.abs(vx) > 0.2 || Math.abs(vy) > 0.2) ? requestAnimationFrame(glide) : 0;
+  }
+  function animateTo(tx, ty){
+    cancelAnimationFrame(raf); vx = vy = 0;
+    if(reduce){ ox = tx; oy = ty; draw(); return; }
+    const step = () => { ox += (tx - ox) * 0.18; oy += (ty - oy) * 0.18; draw();
+      raf = (Math.abs(tx - ox) > 0.5 || Math.abs(ty - oy) > 0.5) ? requestAnimationFrame(step) : (ox = tx, oy = ty, draw(), 0); };
+    raf = requestAnimationFrame(step);
+  }
+
+  let down = null;
+  el.addEventListener("pointerdown", e => {
+    cancelAnimationFrame(raf);
+    down = { x:e.clientX, y:e.clientY, lx:e.clientX, ly:e.clientY, moved:0, hit:e.target.closest(".hx"), t:performance.now() };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if(!down) return;
+    const dx = e.clientX - down.lx, dy = e.clientY - down.ly;
+    down.lx = e.clientX; down.ly = e.clientY; down.moved += Math.abs(dx) + Math.abs(dy);
+    ox += dx; oy += dy; vx = dx; vy = dy; clamp(); draw();
+  });
+  const up = () => {
+    if(!down) return;
+    const d = down; down = null;
+    if(d.moved < 8 && d.hit){ onOpen(items[Number(d.hit.dataset.i)]); return; }
+    if(!reduce) raf = requestAnimationFrame(glide);
+  };
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", () => { down = null; });
+  el.addEventListener("wheel", e => { e.preventDefault(); cancelAnimationFrame(raf); ox -= e.deltaX; oy -= e.deltaY; clamp(); draw(); }, { passive:false });
+  el.addEventListener("keydown", e => {
+    const k = { ArrowLeft:[60,0], ArrowRight:[-60,0], ArrowUp:[0,60], ArrowDown:[0,-60] }[e.key];
+    if(k){ e.preventDefault(); ox += k[0]; oy += k[1]; clamp(); draw(); }
+  });
+  // teclado: Enter/Espaço num botão abre a medalha (o clique do rato já é tratado acima)
+  nodes.forEach(n => n.addEventListener("click", e => { if(e.detail === 0) onOpen(items[Number(n.dataset.i)]); }));
+  const ro = new ResizeObserver(draw); ro.observe(el);
+  draw();
+  return { center: () => animateTo(0, 0) };
+}
+
+/* ---------- ficha da medalha ---------- */
+function medalDetail(it){
+  const full = it.source === "prova" ? myRaces.find(r => r.id === it.id) : myClaims.find(c => c.id === it.id);
+  const f = full || {};
+  const circ = it.circuit_id ? circuits.find(c => c.id === it.circuit_id) : null;
+  const stage = circ ? circ.stages.find(s => s.id === it.stage_id) : null;
+  const url = safeUrl(f.results_url);
+  const time = f.official_time || f.finish_time || it.finish_time;
+  let estado;
+  if(it.verified) estado = `<span class="tag ok">Verificada</span>`;
+  else if(it.verify_status === "pendente") estado = `<span class="tag warn">Em verificação</span>`;
+  else estado = `<span class="tag ${it.verify_status === "rejeitado" ? "bad" : ""}">Não verificada</span>`;
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  return `<div class="sheet-bg" id="sheet" role="dialog" aria-modal="true" aria-label="${esc(it.race_name)}">
+    <div class="sheet">
+      <div style="display:flex;justify-content:flex-end"><button class="btn ghost sm" id="sheetclose" aria-label="Fechar">Fechar</button></div>
+      <div style="display:flex;justify-content:center;margin:4px 0 10px">${raceMedalSVG(it, 180)}</div>
+      <h2 style="text-align:center;margin-bottom:6px">${esc(it.race_name)}</h2>
+      <p class="muted" style="text-align:center;margin:0 0 6px">${fmtDate(it.race_date)}${it.race_location ? ` · ${esc(it.race_location)}` : ""}</p>
+      <div style="text-align:center">${estado}</div>
+      ${time ? `<div style="text-align:center;margin:18px 0 4px"><div class="kicker" style="margin:0">Tempo</div><div style="font-family:var(--serif);font-weight:600;font-size:40px;letter-spacing:-.02em">${esc(time)}</div></div>` : ""}
+      <dl class="cmp" style="margin-top:16px">
+        ${row("Modalidade", esc(sportLabel(it.sport)))}
+        ${row("Distância", km(it.distance_km))}
+        ${row("Local", esc(it.race_location || ""))}
+        ${row("Posição", f.position || it.position ? `${esc(f.position || it.position)}.º` : "")}
+        ${row("Escalão", esc(f.category || it.category || ""))}
+        ${row("Dorsal", f.bib ? `<span class="mono">${esc(f.bib)}</span>` : "")}
+        ${row("Nome na classif.", esc(f.name_on_results || ""))}
+        ${row("Classificação", url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow">Abrir classificação oficial</a>` : "")}
+        ${row("Circuito", circ ? `<a href="#/c/${esc(circ.id)}">${esc(circ.name)}</a>${stage ? ` · ${esc(stage.label)}` : ""}` : "")}
+        ${it.verify_status === "rejeitado" && f.admin_note ? row("Motivo", `<span style="color:var(--bad)">${esc(f.admin_note)}</span>`) : ""}
+      </dl>
+      <p class="small muted" style="margin:0">O dorsal e o link da classificação só aparecem para ti.</p>
+      ${it.source === "prova" ? `<div class="spacer"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        ${["nenhum","rejeitado"].includes(it.verify_status) ? `<button class="btn" id="sheetverify">${it.verify_status === "rejeitado" ? "Pedir outra vez" : "Pedir verificação"}</button>` : ""}
+        <button class="btn ghost" id="sheetdel">Apagar prova</button></div>` : ""}
+    </div>
+  </div>`;
+}
+function openMedal(it){
+  closeMedal();
+  document.body.insertAdjacentHTML("beforeend", medalDetail(it));
+  document.body.style.overflow = "hidden";
+  const bg = $("#sheet");
+  bg.addEventListener("click", e => { if(e.target === bg) closeMedal(); });
+  $("#sheetclose").onclick = closeMedal;
+  $("#sheetclose").focus();
+  const v = $("#sheetverify"); if(v) v.onclick = () => { closeMedal(); openVerify(it.id); };
+  const d = $("#sheetdel"); if(d) twoStep(d, "Carrega outra vez para apagar", async () => { await store.deleteRace(it.id); closeMedal(); await refresh(); });
+}
+function closeMedal(){ $("#sheet")?.remove(); document.body.style.overflow = ""; }
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeMedal(); });
+
+function openVerify(id){
+  const it = myShelf.find(i => i.id === id); if(!it) return;
+  $("#raceformbox").innerHTML = `<form class="inline-form" id="verifybox">
+    <div class="kicker">Pedir verificação · ${esc(it.race_name)}</div>
+    <p class="small muted" style="margin:0">Vamos confirmar na classificação oficial o teu nome, o dorsal e a distância.</p>
+    ${verifyFields()}
+    <div class="msg" id="vmsg"></div><div class="spacer"></div>
+    <button class="btn" type="submit">Pedir verificação</button>
+    <button class="btn ghost" type="button" id="cancelv">Cancelar</button></form>`;
+  const f = $("#verifybox");
+  f.scrollIntoView({ behavior:"smooth", block:"center" });
+  $("#cancelv").onclick = () => { $("#raceformbox").innerHTML = ""; };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const [v, err] = readVerify(Object.fromEntries(new FormData(f)));
+    if(err) return showMsg($("#vmsg"), err);
+    try{ await store.requestRaceVerification(it.id, v); await refresh(); }
+    catch(ex){ showMsg($("#vmsg"), ex.message); }
+  };
 }
 
 function verifyFields(){
@@ -870,26 +1061,13 @@ function bindMe(){
     };
   };
   $$("[data-delrace]").forEach(b => twoStep(b, "Confirmar", async () => { await store.deleteRace(b.dataset.delrace); await refresh(); }));
-  $$("[data-verify]").forEach(b => b.onclick = () => {
-    const it = myShelf.find(i => i.id === b.dataset.verify);
-    $("#raceformbox").innerHTML = `<form class="inline-form" id="verifybox">
-      <div class="kicker">Pedir verificação · ${esc(it.race_name)}</div>
-      <p class="small muted" style="margin:0">Vamos confirmar na classificação oficial o teu nome, o dorsal e a distância.</p>
-      ${verifyFields()}
-      <div class="msg" id="vmsg"></div><div class="spacer"></div>
-      <button class="btn" type="submit">Pedir verificação</button>
-      <button class="btn ghost" type="button" id="cancelv">Cancelar</button></form>`;
-    const f = $("#verifybox");
-    f.scrollIntoView({ behavior:"smooth", block:"center" });
-    $("#cancelv").onclick = () => { $("#raceformbox").innerHTML = ""; };
-    f.onsubmit = async e => {
-      e.preventDefault();
-      const [v, err] = readVerify(Object.fromEntries(new FormData(f)));
-      if(err) return showMsg($("#vmsg"), err);
-      try{ await store.requestRaceVerification(it.id, v); await refresh(); }
-      catch(ex){ showMsg($("#vmsg"), ex.message); }
-    };
-  });
+  $$("[data-verify]").forEach(b => b.onclick = () => openVerify(b.dataset.verify));
+  $$("[data-mode]").forEach(b => b.onclick = () => { shelfMode = b.dataset.mode; render(); });
+  const hv = $("#hive");
+  if(hv){
+    const h = mountHive(hv, dedupeShelf(myShelf), openMedal);
+    const c = $("#hivecenter"); if(c) c.onclick = h.center;
+  }
 }
 
 async function viewPublic(id){
@@ -1110,7 +1288,7 @@ async function init(){
     twoStep($("#resetdemo"), "Carrega outra vez para apagar tudo", async () => store.reset());
   }
   store.onAuthChange(() => refresh());
-  window.addEventListener("hashchange", () => { window.scrollTo(0,0); refresh(); });
+  window.addEventListener("hashchange", () => { closeMedal(); window.scrollTo(0,0); refresh(); });
   await refresh();
 }
 init();
